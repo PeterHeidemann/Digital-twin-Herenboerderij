@@ -511,6 +511,13 @@ base.rotation.x=-Math.PI/2;base.position.y=-.6;base.receiveShadow=true;scene.add
 const fotoAlpha=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,256,256);
   x.filter='blur(14px)';x.fillStyle='#fff';x.fillRect(30,30,196,196);const t=new THREE.CanvasTexture(c);return t})();
 const fotoM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,alphaMap:fotoAlpha,transparent:true});
+/* bestrating: betonklinkers 10 x 10 x 20 cm in keperverband (tegel van 3,2 x 3,2 m uit Peters foto), waar bestrating.png wit is */
+const klinkU={uKl:{value:null},uBes:{value:null},uKlA:{value:0},uMt:{value:new THREE.Vector3(FOTO.w/FOTO.pxm,FOTO.h/FOTO.pxm,FOTO.hoek)}};
+fotoM.onBeforeCompile=s=>{Object.assign(s.uniforms,klinkU);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uKl,uBes;uniform float uKlA;uniform vec3 uMt;').replace('#include <map_fragment>',`#include <map_fragment>
+  {vec2 kp=vec2(vUv.x,1.-vUv.y)*uMt.xy;float kc=cos(uMt.z),ks=sin(uMt.z);kp=vec2(kp.x*kc-kp.y*ks,kp.x*ks+kp.y*kc);
+   vec3 kk=texture2D(uKl,kp/3.2).rgb;float kv=sin(kp.x*.71+sin(kp.y*.43)*1.7)*sin(kp.y*.57+sin(kp.x*.31)*2.);kk*=1.+kv*.07;
+   diffuseColor.rgb=mix(diffuseColor.rgb,kk,uKlA*smoothstep(.35,.65,texture2D(uBes,vUv).r));}`)};
+{let n=0;const kl=(f,k,her)=>new THREE.TextureLoader().load(f,t=>{t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(her)t.wrapS=t.wrapT=THREE.RepeatWrapping;klinkU[k].value=t;if(++n===2)klinkU.uKlA.value=1});kl('klinkers.jpg','uKl',true);kl('bestrating.png','uBes',false)}
 const foto=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fotoM);foto.rotation.x=-Math.PI/2;foto.receiveShadow=true;env.add(foto);
 new THREE.TextureLoader().load('plan.jpg',t=>{t.anisotropy=renderer.capabilities.getMaxAnisotropy();fotoM.map=t;fotoM.needsUpdate=true},undefined,()=>{fotoM.color.set(0xd7f2a2)});
 let placeFoto=function(){const s=FOTO.pxm,W=FOTO.w/s,H=FOTO.h/s;foto.scale.set(W,H,1);foto.position.set(W/2-FOTO.cx/s,0,H/2-FOTO.cy/s)};
