@@ -135,6 +135,7 @@ aside#paneel{width:420px}
 #paneel .tabs{flex-wrap:wrap;padding-bottom:0}#paneel .tabs button{flex:0 0 auto;padding:7px 10px}
 #tkC{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 #tkBalk{position:absolute;left:12px;top:12px;z-index:5;max-width:calc(100% - 24px);background:#fff;border-top:4px solid var(--bx);border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.25);padding:8px 10px}
+@media(min-width:900px){body:has(#paneel:not(.dicht)) #tkBalk{max-width:calc(100% - 456px)}}
 #tkBalk[hidden],#tkBalk .rij[hidden]{display:none}
 #tkBalk .rij{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 #tkBalk .rij+.rij{margin-top:8px}
@@ -189,7 +190,7 @@ aside#paneel{width:420px}
       <div class="rij" role="toolbar" aria-label="Tekengereedschap">
         <button data-tk="schuif" aria-pressed="false">Schuiven</button><button data-tk="punt" aria-pressed="false">Punt</button><button data-tk="lijn" aria-pressed="false">Lijn</button><button data-tk="vlak" aria-pressed="true">Vlak</button><button data-tk="vrij" aria-pressed="false">Vrij</button><button data-tk="maat" aria-pressed="false">Meten</button>
         <span id="tkKl" role="group" aria-label="Kleur"></span>
-        <button id="tkKlaar" disabled>Vorm klaar</button><button id="tkTerug">Stap terug</button><button id="tkStop" class="vol">Stop</button>
+        <button id="tkKlaar" disabled>Vorm klaar</button><button id="tkTerug">Stap terug</button><button id="tkLabB" aria-pressed="true" title="Namen en maten bij je tekening aan of uit">Labels aan</button><button id="tkStop" class="vol">Stop</button>
       </div>
       <div class="rij" id="tkNaamR" hidden><label for="tkNaam" id="tkNaamL">Wat is dit?</label><input id="tkNaam" maxlength="120" placeholder="bijv. moestuin, bankje, hek 1,2 m"><button id="tkNaamOk">Oké</button></div>
       <p id="tkHint"></p>
@@ -364,6 +365,7 @@ aside#paneel{width:420px}
         <p style="margin:0 0 8px">Teken op de kaart waar iets komt of moet veranderen en zet erbij wat het is. Elke vorm krijgt een nummer. Zeg daarna in de chat bijvoorbeeld: "maak van vlak 2 een moestuin".</p>
         <div class="zk"><button id="tkStart">✎ Begin met tekenen</button></div>
         <label style="margin-top:8px"><input type="checkbox" id="tkToon" checked> Tekening tonen</label>
+        <label><input type="checkbox" id="tkLab" checked> Labels bij de tekening tonen (nummer, naam en maat)</label>
         <ul id="tkLijst"></ul>
         <div class="zk"><button id="tkKopie">Kopieer lijst</button><button id="tkWis">Alles wissen</button></div>
         <p id="tkStat" style="margin:8px 0 0;font-size:14px;color:#666" role="status"></p>
@@ -511,13 +513,14 @@ base.rotation.x=-Math.PI/2;base.position.y=-.6;base.receiveShadow=true;scene.add
 const fotoAlpha=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,256,256);
   x.filter='blur(14px)';x.fillStyle='#fff';x.fillRect(30,30,196,196);const t=new THREE.CanvasTexture(c);return t})();
 const fotoM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,alphaMap:fotoAlpha,transparent:true});
-/* bestrating: betonklinkers 10 x 10 x 20 cm in keperverband (tegel van 3,2 x 3,2 m uit Peters foto), waar bestrating.png wit is */
-const klinkU={uKl:{value:null},uBes:{value:null},uKlA:{value:0},uMt:{value:new THREE.Vector3(FOTO.w/FOTO.pxm,FOTO.h/FOTO.pxm,FOTO.hoek)}};
-fotoM.onBeforeCompile=s=>{Object.assign(s.uniforms,klinkU);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uKl,uBes;uniform float uKlA;uniform vec3 uMt;').replace('#include <map_fragment>',`#include <map_fragment>
+/* bestrating: betonklinkers 10 x 10 x 20 cm in keperverband (tegel van 3,2 x 3,2 m uit Peters foto), waar bestrating.png rood is; gravel op de parkeerplaats, waar hij groen is */
+const klinkU={uKl:{value:null},uBes:{value:null},uGr:{value:null},uKlA:{value:0},uMt:{value:new THREE.Vector3(FOTO.w/FOTO.pxm,FOTO.h/FOTO.pxm,FOTO.hoek)}};
+fotoM.onBeforeCompile=s=>{Object.assign(s.uniforms,klinkU);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uKl,uBes,uGr;uniform float uKlA;uniform vec3 uMt;').replace('#include <map_fragment>',`#include <map_fragment>
   {vec2 kp=vec2(vUv.x,1.-vUv.y)*uMt.xy;float kc=cos(uMt.z),ks=sin(uMt.z);kp=vec2(kp.x*kc-kp.y*ks,kp.x*ks+kp.y*kc);
    vec3 kk=texture2D(uKl,kp/3.2).rgb;float kv=sin(kp.x*.71+sin(kp.y*.43)*1.7)*sin(kp.y*.57+sin(kp.x*.31)*2.);kk*=1.+kv*.07;
-   diffuseColor.rgb=mix(diffuseColor.rgb,kk,uKlA*smoothstep(.35,.65,texture2D(uBes,vUv).r));}`)};
-{let n=0;const kl=(f,k,her)=>new THREE.TextureLoader().load(f,t=>{t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(her)t.wrapS=t.wrapT=THREE.RepeatWrapping;klinkU[k].value=t;if(++n===2)klinkU.uKlA.value=1});kl('klinkers.jpg','uKl',true);kl('bestrating.png','uBes',false)}
+   vec2 bm=texture2D(uBes,vUv).rg;diffuseColor.rgb=mix(diffuseColor.rgb,kk,uKlA*smoothstep(.35,.65,bm.r));
+   vec3 gr=texture2D(uGr,kp/2.).rgb*(1.+kv*.06);diffuseColor.rgb=mix(diffuseColor.rgb,gr,uKlA*smoothstep(.35,.65,bm.g));}`)};
+{let n=0;const kl=(f,k,her)=>new THREE.TextureLoader().load(f,t=>{t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(her)t.wrapS=t.wrapT=THREE.RepeatWrapping;klinkU[k].value=t;if(++n===3)klinkU.uKlA.value=1});kl('klinkers.jpg','uKl',true);kl('gravel.jpg','uGr',true);kl('bestrating.png','uBes',false)}
 const foto=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fotoM);foto.rotation.x=-Math.PI/2;foto.receiveShadow=true;env.add(foto);
 new THREE.TextureLoader().load('plan.jpg',t=>{t.anisotropy=renderer.capabilities.getMaxAnisotropy();fotoM.map=t;fotoM.needsUpdate=true},undefined,()=>{fotoM.color.set(0xd7f2a2)});
 let placeFoto=function(){const s=FOTO.pxm,W=FOTO.w/s,H=FOTO.h/s;foto.scale.set(W,H,1);foto.position.set(W/2-FOTO.cx/s,0,H/2-FOTO.cy/s)};
@@ -1230,12 +1233,12 @@ function placeErf(){
    g.add(Object.assign(blok(2,.3,2,0xe2d3a4,0,.15,-S.b*.3),{userData:{type:'erf_speel'}}));
    g.traverse(c=>{if(c.isMesh)gebPicks.push(c)});erfG.add(g);gebLabels.push([new THREE.Vector3(x,3,z),'Speelplek'])}
   // laurierhaag langs de oprit, 1,5 m hoog; de linkerkant (boomgaardzijde) is nog niet aangelegd: [2188.7,1684.6],[2240.7,1738.2],[2310.5,1795.6],[2380,1850.9],[2451,1913.6],[2506.2,1962.7]
-  {const L=[[2541.4, 1977.3], [2576.0, 1962.9], [2579.9, 1928.5], [2566.2, 1879.9], [2529.3, 1811.8], [2493.7, 1755.2], [2456.8, 1704.3], [2426.7, 1683.4], [2417.8, 1689.8], [2396.7, 1668.8], [2377.0, 1649.0], [2361.0, 1634.8], [2348.1, 1626.8], [2336.5, 1624.0], [2325.7, 1625.8]],lm=new THREE.MeshStandardMaterial({color:0x2f5228,roughness:.55}),lm2=new THREE.MeshStandardMaterial({color:0x3a6130,roughness:.5});
+  {const L=[[2541.4, 1977.3], [2576, 1962.9], [2579.9, 1928.5], [2566.2, 1879.9], [2529.3, 1811.8], [2493.7, 1755.2], [2480, 1733], [2465, 1711], [2447, 1692], [2427, 1675.5], [2406, 1661], [2385, 1647.5], [2365, 1636], [2348.1, 1627.5], [2336.5, 1624.5], [2325.7, 1625.8]],lm=new THREE.MeshStandardMaterial({color:0x2f5228,roughness:.55}),lm2=new THREE.MeshStandardMaterial({color:0x3a6130,roughness:.5});
    for(let i=0;i<L.length-1;i++){const [x1,z1]=W(...L[i]),[x2,z2]=W(...L[i+1]),d=Math.hypot(x2-x1,z2-z1);
      const m=new THREE.Mesh(new THREE.BoxGeometry(.9,1.5,d+.45),i%2?lm:lm2);m.position.set((x1+x2)/2,.75,(z1+z2)/2);m.rotation.y=Math.atan2(x2-x1,z2-z1);
      m.castShadow=m.receiveShadow=true;m.userData={type:'erf_laurier'};erfG.add(m);gebPicks.push(m)}
    // plantstrook tussen het woonhuis en de haag
-   {const sh=new THREE.Shape();[[2384.4, 1701.5], [2417.8, 1689.8], [2396.7, 1668.8], [2377.0, 1649.0], [2361.0, 1634.8], [2348.1, 1626.8], [2336.5, 1624.0], [2325.7, 1625.8], [2315.0, 1634.2]].forEach((p,i)=>{const [x,z]=W(...p);i?sh.lineTo(x,-z):sh.moveTo(x,-z)});const t=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0x86a35c,roughness:1}));t.rotation.x=-Math.PI/2;t.position.y=.06;t.receiveShadow=true;t.userData={type:'erf_laurier'};erfG.add(t)}
+   {const sh=new THREE.Shape();[[2384.4, 1701.5], [2420, 1696], [2447, 1692], [2427, 1675.5], [2406, 1661], [2385, 1647.5], [2365, 1636], [2348.1, 1627.5], [2336.5, 1624.5], [2325.7, 1625.8], [2315, 1634.2]].forEach((p,i)=>{const [x,z]=W(...p);i?sh.lineTo(x,-z):sh.moveTo(x,-z)});const t=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0x86a35c,roughness:1}));t.rotation.x=-Math.PI/2;t.position.y=.06;t.receiveShadow=true;t.userData={type:'erf_laurier'};erfG.add(t)}
    const [lx,lz]=W(...L[4]);gebLabels.push([new THREE.Vector3(lx,3,lz),'Laurierhaag'])}
   try{placeGW()}catch(e){console.error(e)}
   // zichtlijn: witte stippellijn op de grond
@@ -1804,13 +1807,14 @@ function tkTeken(){const tk1=$d('tkToon').checked,mt1=$d('mtToon').checked,vast=
     if(S.length>1){tkX.strokeStyle='#fff';tkX.lineWidth=6;tkX.stroke();tkX.strokeStyle=s.kleur;tkX.lineWidth=3;tkX.stroke()}
     if(s.soort==='punt'||(tkAan&&s.soort!=='vrij'))S.forEach(p=>{tkX.beginPath();tkX.arc(p[0],p[1],s.soort==='punt'?8:5,0,7);tkX.fillStyle=s.kleur;tkX.fill();tkX.strokeStyle='#fff';tkX.lineWidth=2;tkX.stroke()});return S};
   const tekst=(t,x,y,k)=>{tkX.font='600 14px Barlow,"Segoe UI",sans-serif';const w=tkX.measureText(t).width+12;tkX.fillStyle='#fff';tkX.fillRect(x-w/2,y-11,w,22);tkX.strokeStyle=k;tkX.lineWidth=2;tkX.strokeRect(x-w/2,y-11,w,22);tkX.fillStyle='#111';tkX.textAlign='center';tkX.textBaseline='middle';tkX.fillText(t,x,y+1)};
-  const ver=!tkAan&&camera.position.distanceTo(controls.target)>400,T=[];tkVorm.forEach(s=>{if(!(s.soort==='maat'?mt1:tk1))return;const S=vorm(s);if(!S)return;if(s.soort==='maat'){T.push([(s.naam&&!ver?(s.naam.length>28?s.naam.slice(0,27)+'…':s.naam)+' · ':'')+tkMaat(s)+(s.moet&&Math.abs(s.moet-mtAf(...s.p)/FOTO.pxm)>=.05?' → '+fmt(s.moet,1)+' m':''),(S[0][0]+S[1][0])/2,(S[0][1]+S[1][1])/2,s.kleur]);return}const m=s.soort==='vlak'?tkMid(S):S[s.soort==='punt'?0:Math.floor(S.length/2)],mt=tkAan?tkMaat(s):'';T.push([s.nr+(ver||!s.naam?'':' · '+(s.naam.length>34?s.naam.slice(0,33)+'…':s.naam))+(mt?' · '+mt:''),m[0],m[1]-(s.soort==='vlak'?0:22),s.kleur])});
+  const ver=!tkAan&&camera.position.distanceTo(controls.target)>400,T=[];tkVorm.forEach(s=>{if(!(s.soort==='maat'?mt1:tk1))return;const S=vorm(s);if(!S)return;if(s.soort==='maat'){T.push([(s.naam&&!ver?(s.naam.length>28?s.naam.slice(0,27)+'…':s.naam)+' · ':'')+tkMaat(s)+(s.moet&&Math.abs(s.moet-mtAf(...s.p)/FOTO.pxm)>=.05?' → '+fmt(s.moet,1)+' m':''),(S[0][0]+S[1][0])/2,(S[0][1]+S[1][1])/2,s.kleur]);return}const m=s.soort==='vlak'?tkMid(S):S[s.soort==='punt'?0:Math.floor(S.length/2)],mt=tkAan?tkMaat(s):'';if($d('tkLab').checked)T.push([s.nr+(ver||!s.naam?'':' · '+(s.naam.length>34?s.naam.slice(0,33)+'…':s.naam))+(mt?' · '+mt:''),m[0],m[1]-(s.soort==='vlak'?0:22),s.kleur])});
   T.forEach(t=>tekst(...t));
   if(tkAan&&mtVang&&tkMuis&&tkTool!=='vrij'&&tkTool!=='schuif'){const q=tkScherm(tkMuis);if(q){tkX.strokeStyle='#fff';tkX.lineWidth=5;tkX.strokeRect(q[0]-7,q[1]-7,14,14);tkX.strokeStyle='#111';tkX.lineWidth=2;tkX.strokeRect(q[0]-7,q[1]-7,14,14)}}
-  if(tkBezig){const v=tkMuis&&tkTool!=='vrij'?{soort:tkBezig.soort,p:[...tkBezig.p,tkMuis],kleur:tkKleur}:{...tkBezig,kleur:tkKleur},S=vorm(v,v.p.length<3);if(S&&v.p.length>1){const e=S[S.length-1],a=v.p[v.p.length-2],b=v.p[v.p.length-1],stuk=fmt(Math.hypot(b[0]-a[0],b[1]-a[1])/FOTO.pxm,1)+' m';tekst(v.soort==='vrij'?tkMaat(v):v.p.length>2?stuk+' · '+(v.soort==='vlak'?'':'totaal ')+tkMaat(v):stuk,e[0],e[1]-26,tkKleur)}}}
+  if(tkBezig){const v=tkMuis&&tkTool!=='vrij'?{soort:tkBezig.soort,p:[...tkBezig.p,tkMuis],kleur:tkKleur}:{...tkBezig,kleur:tkKleur},S=vorm(v,v.p.length<3);if(S&&v.p.length>1&&(v.soort==='maat'||$d('tkLab').checked)){const e=S[S.length-1],a=v.p[v.p.length-2],b=v.p[v.p.length-1],stuk=fmt(Math.hypot(b[0]-a[0],b[1]-a[1])/FOTO.pxm,1)+' m';tekst(v.soort==='vrij'?tkMaat(v):v.p.length>2?stuk+' · '+(v.soort==='vlak'?'':'totaal ')+tkMaat(v):stuk,e[0],e[1]-26,tkKleur)}}}
 // --- knoppen
 TKK.forEach(([k,n])=>{const b=document.createElement('button');b.style.setProperty('--k',k);b.setAttribute('aria-label',n);b.title=n;b.setAttribute('aria-pressed',k===tkKleur);b.onclick=()=>{tkKleur=k;[...$d('tkKl').children].forEach(c=>c.setAttribute('aria-pressed',c===b))};$d('tkKl').append(b)});
 document.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>tkGereed(b.dataset.tk));
+{const c=$d('tkLab'),b=$d('tkLabB'),zet=on=>{c.checked=on;b.textContent=on?'Labels aan':'Labels uit';b.setAttribute('aria-pressed',on);try{localStorage.setItem('oe-teken-labels',on?'1':'0')}catch(e){}};let on=true;try{on=localStorage.getItem('oe-teken-labels')!=='0'}catch(e){}zet(on);c.onchange=()=>zet(c.checked);b.onclick=()=>zet(!c.checked)}
 $d('tkStart').onclick=()=>{if(tkAan)tkZet(false);else{if(tkTool==='maat')tkGereed('vlak');tkZet(true)}};
 $d('mtStart').onclick=()=>{if(tkAan&&tkTool==='maat'){tkZet(false);return}if(!tkAan)tkZet(true);tkGereed('maat');mtKnop()};$d('tkStop').onclick=()=>tkZet(false);$d('tkKlaar').onclick=tkKlaar;$d('tkTerug').onclick=tkTerug;$d('tkNaamOk').onclick=tkNaamOk;
 $d('tkKopie').onclick=async()=>{const t='Tekening digital twin (plattegrond-px):\n'+tkVorm.map(s=>s.nr+'. '+TKN[s.soort]+' "'+(s.naam||'')+'" '+tkMaat(s)+(s.moet?' (moet zijn '+s.moet+' m)':'')+' ['+s.p.map(p=>p.map(v=>Math.round(v)).join(',')).join(' ')+']').join('\n');let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}$d('tkStat').textContent=ok?'Lijst gekopieerd. Plak hem in de chat.':'Kopiëren lukte niet in deze browser.'};
