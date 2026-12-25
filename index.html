@@ -413,7 +413,7 @@ const TYPES={
   trekstang:{n:'Trekstang / teeltligger',f:4,d:'Horizontale buis dwars door de kap. Voorkomt dat de bogen uit elkaar gedrukt worden en kan dienen om teeltdraden aan op te hangen.'},
   schoor:{n:'Schoor (vakwerk)',f:4,d:'Schuine buizen tussen trekstang en boog. Samen vormen ze een vakwerk dat sneeuw- en windbelasting opvangt.'},
   windverband:{n:'Windverband',f:4,d:'Kruisende diagonalen in de eindvakken van dak en zijgevel. Houden de kas in de lengterichting stabiel bij wind.'},
-  ventscherm:{n:'Ventilatiescherm',f:4,meta:'beide zijgevels · 36 m lang',d:'Versterkte folie in de zijgevel. Helemaal omhoog is de kas dicht. Het scherm kan van boven af zakken tot 30 cm boven de grond, zodat warme en vochtige lucht eruit kan. De onderste 30 cm blijft altijd dicht en houdt tocht bij de planten weg. Bedienen kan in het menu onder Kassen, of door op de groene motor te klikken.'},
+  ventscherm:{n:'Ventilatiescherm',f:4,meta:'beide zijgevels · 36 m lang',d:'Witte folie in de zijgevel. Helemaal omhoog is de kas dicht. Het scherm kan van boven af zakken tot 30 cm boven de grond, zodat warme en vochtige lucht eruit kan. De onderste 30 cm blijft altijd dicht en houdt tocht bij de planten weg. Bedienen kan in het menu onder Kassen, of door op de groene motor te klikken.'},
   ventas:{n:'As en geleiderail ventilatie',f:4,d:'Over de hele lengte van de zijgevel loopt een as met op elke staander een katrol. Die laten het scherm met koorden overal tegelijk zakken of stijgen.'},
   ventmotor:{n:'Ventilatiemotor',f:4,meta:'halverwege elke zijgevel',d:'Elektromotor in het midden van de as. Klik op de motor om het scherm aan deze kant te openen of te sluiten.'},
   gevel:{n:'Gevelstijl',f:4,d:'Verticale stijlen in de kopgevels, waartussen platen of folie zitten.'},
@@ -929,8 +929,7 @@ const AP=(cx,s,z)=>V(cx+s*half(),ay(s),z);
 /* ventilatieschermen in beide zijgevels (naar foto): scherm zakt vanaf boven tot 30 cm boven de grond, as met motor in het midden */
 const VENT={min:.3,zij:[{n:'links',p:0,d:0},{n:'rechts',p:0,d:0}]}; // p = stand 0 (dicht, scherm boven) tot 1 (open), d = doel
 const ventH=()=>Math.max(.6,Math.min(1.55,P.h-.25));
-const schermT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#eef2f1';x.fillRect(0,0,64,64);x.strokeStyle='#cdd6d6';x.lineWidth=2;for(let i=0;i<64;i+=8){x.beginPath();x.moveTo(0,i);x.lineTo(64,i);x.stroke()}x.strokeStyle='#dbe2e1';for(let i=0;i<64;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i,64);x.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
-const schermM=new THREE.MeshStandardMaterial({color:0xffffff,map:schermT,roughness:.55,transparent:true,opacity:.86,side:THREE.DoubleSide}),aluM=new THREE.MeshStandardMaterial({color:0xb9bec1,roughness:.35,metalness:.5}),ventZ=new THREE.MeshStandardMaterial({color:0x17181a,roughness:.7}),ventG=new THREE.MeshStandardMaterial({color:0x27c43a,roughness:.45});
+const schermM=new THREE.MeshBasicMaterial({color:0xe4eaee,transparent:true,opacity:.86,side:THREE.DoubleSide})/* zelfde wit als de dakfolie */,aluM=new THREE.MeshStandardMaterial({color:0xb9bec1,roughness:.35,metalness:.5}),ventZ=new THREE.MeshStandardMaterial({color:0x17181a,roughness:.7}),ventG=new THREE.MeshStandardMaterial({color:0x27c43a,roughness:.45});
 const kasVloerM=(()=>{const c=document.createElement('canvas');c.width=256;c.height=480;const x=c.getContext('2d');x.fillStyle='#8c9f58';x.fillRect(0,0,256,480);let q=7;const rn=()=>(q=(q*16807)%2147483647)/2147483647;for(let i=0;i<5200;i++){x.fillStyle=['#7d9450','#98ab61','#879a55','#8d8a5c','#76894c'][i%5];x.fillRect(rn()*256,rn()*480,1+rn()*4,1+rn()*3)}
   for(let i=0;i<420;i++){const l=i%2;x.fillStyle=['#a58a62','#8e7552','#b49a70'][i%3];x.globalAlpha=.55;x.beginPath();x.ellipse(l?rn()*13:256-rn()*13,rn()*480,2+rn()*6,3+rn()*10,0,0,7);x.fill()}x.globalAlpha=1;return new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c),roughness:1})})();
 function bouwVent(xo,L,zs){const H=ventH(),hs=H+.17;VENT.zij.forEach((q,k)=>{const s=k?1:-1,xb=s*(xo+R+.012),xi=s*(xo-R-.055),blk=(w,h,d,m,x,y,z,t)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);reg(o,t);return o};
@@ -938,7 +937,7 @@ function bouwVent(xo,L,zs){const H=ventH(),hs=H+.17;VENT.zij.forEach((q,k)=>{con
     doek(VENT.min).position.y=VENT.min/2;q.doek=doek(H-VENT.min);
     blk(.03,.05,L,ventZ,xb,.05,0,'ventscherm');blk(.05,.1,L,aluM,xb,H+.07,0,'ventas');                      // grondprofiel, geleiderail
     q.buis=cyl(V(xb,H,-L/2),V(xb,H,L/2),.018,'ventscherm',aluM);
-    q.plooi=new THREE.Mesh(new THREE.CylinderGeometry(1,1,L-.1,10,1),schermM);q.plooi.rotation.x=Math.PI/2;q.plooi.position.x=xb+s*.03;reg(q.plooi,'ventscherm');
+    q.plooi=new THREE.Mesh(new THREE.CylinderGeometry(1,1,L-.1,10,1),dakM);q.plooi.rotation.x=Math.PI/2;q.plooi.position.x=xb+s*.03;reg(q.plooi,'ventscherm');
     cyl(V(xi,hs,-L/2),V(xi,hs,L/2),.02,'ventas');                                                            // as
     const P0=[];zs.forEach(z=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.035,18),ventZ);o.rotation.x=Math.PI/2;o.position.set(xi,hs,z+.05);reg(o,'ventas');P0.push(xi,hs,z+.05,xb,H+.02,z+.05,xb,H+.02,z+.05,xb,H,z+.05)});
     const kg=new THREE.BufferGeometry();kg.setAttribute('position',new THREE.Float32BufferAttribute(P0,3));q.koord=new THREE.LineSegments(kg,new THREE.LineBasicMaterial({color:0x444a4d}));q.koord.frustumCulled=false;cur.ph[4].add(q.koord);
@@ -1529,7 +1528,7 @@ function zetZon(){
   sun.position.copy(dir).multiplyScalar(260);sun.target.position.set(0,0,0);
   const dag=Math.max(0,Math.min(1,(p.el+6)/14)),boven=Math.max(0,Math.min(1,p.el/12));
   const hg=Math.max(0,Math.sin(el))**2;sun.intensity=.95*boven*(1-.42*hg);sun.color.copy(mix(0xff8a3d,0xfff0d8,p.el/35));
-  dakB.color.set(0xe4eaee).multiplyScalar(.1+.9*dag);dakM.emissiveIntensity=.2*dag;gevM.emissiveIntensity=.3*dag;plaatM.emissiveIntensity=.28*dag;blikM.emissiveIntensity=.25*dag;
+  dakB.color.set(0xe4eaee).multiplyScalar(.1+.9*dag);schermM.color.copy(dakB.color);dakM.emissiveIntensity=.2*dag;gevM.emissiveIntensity=.3*dag;plaatM.emissiveIntensity=.28*dag;blikM.emissiveIntensity=.25*dag;
   if(hemi){hemi.intensity=.12+.5*dag-.13*hg;hemi.color.copy(mix(0x2a3550,0xdcecff,dag))}
   const sch=p.el>-6&&p.el<8?1-Math.abs(p.el-1)/7:0,top=mix(0x0b1328,0x2f7fd6,dag),bot=mix(0x1a2340,0xd9ecf7,dag).lerp(new THREE.Color(0xf0a060),Math.max(0,sch)*.7);
   const x=skyC.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#'+top.getHexString());gr.addColorStop(.62,'#'+top.clone().lerp(bot,.55).getHexString());gr.addColorStop(1,'#'+bot.getHexString());
