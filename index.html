@@ -273,6 +273,12 @@ aside#paneel{width:420px}
       <small>Schuif naar rechts = scherm hoger. Links en rechts gezien vanaf het erf. De onderste 30 cm blijft altijd dicht.</small>
     </section>
     <section>
+      <h2>Deuren</h2>
+      <div class="zk"><button id="dK0">Linkerdeuren openen</button><button id="dK1">Rechterdeuren openen</button></div>
+      <div class="zk"><button data-v="deuren">Bekijk voorkant</button></div>
+      <small>Je kunt ook op een deur klikken. Links en rechts gezien vanaf het erf.</small>
+    </section>
+    <section>
       <h2>Bouwfase</h2>
       <div class="phase">
         <button id="phPrev" aria-label="Vorige fase">−</button>
@@ -399,12 +405,14 @@ const TYPES={
   ventscherm:{n:'Ventilatiescherm',f:4,meta:'beide zijgevels · 36 m lang',d:'Versterkte folie in de zijgevel. Helemaal omhoog is de kas dicht. Het scherm kan van boven af zakken tot 30 cm boven de grond, zodat warme en vochtige lucht eruit kan. De onderste 30 cm blijft altijd dicht en houdt tocht bij de planten weg. Bedienen kan in het menu onder Kassen, of door op de groene motor te klikken.'},
   ventas:{n:'As en geleiderail ventilatie',f:4,d:'Over de hele lengte van de zijgevel loopt een as met op elke staander een katrol. Die laten het scherm met koorden overal tegelijk zakken of stijgen.'},
   ventmotor:{n:'Ventilatiemotor',f:4,meta:'halverwege elke zijgevel',d:'Elektromotor in het midden van de as. Klik op de motor om het scherm aan deze kant te openen of te sluiten.'},
-  gevel:{n:'Gevelstijl',f:4,d:'Verticale stijlen in de kopgevels, waartussen de folie wordt gespannen.'},
-  deur:{n:'Deurkozijn',f:4,d:'Deuropening in de kopgevel van elke kap, groot genoeg voor kruiwagen of kleine machine.'},
+  gevel:{n:'Gevelstijl',f:4,d:'Verticale stijlen in de kopgevels, waartussen platen of folie zitten.'},
+  voorgevel:{n:'Voorgevel',f:5,meta:'erfkant · beide tunnels',d:'Lichtdoorlatende platen in aluminium profielen, met een bovenlicht boven de deuren. Naar een voorbeeld van de leverancier.'},
+  deurblad:{n:'Dubbele deur',f:5,meta:'2 deurbladen per tunnel',d:'Lichtdoorlatende platen in een aluminium raam, met een blikken onderplaat en zwarte handgrepen. Klik op de deur om hem te openen of te sluiten.'},
+  deur:{n:'Deurkozijn',f:4,d:'Stijlen en latei rond de deuropening in de kopgevel van elke tunnel.'},
   steun:{n:'Schuine steun',f:4,meta:'4 per frame',d:'Buis van de trekstang naar de staander, aan beide kanten van elke boog. Naar de middenstaander, onder de goot, staat hij schuiner dan aan de buitenkant.'},
   gootprofiel:{n:'Gootprofiel',f:4,d:'Vlak profiel van de boog naar de rand van de goot. Hierop loopt de dakfolie door, zodat het regenwater in de goot komt.'},
   dakfolie:{n:'Witte dakfolie',f:5,d:'Witte folie over beide tunnels, van de zijgevels tot in de goot in het midden. Laat verstrooid licht door.'},
-  folie:{n:'Folie kopgevels',f:6,d:'Lichtdoorlatende folie in de kopgevels.'},
+  folie:{n:'Folie achtergevel',f:6,d:'Lichtdoorlatende folie in de achterste kopgevels.'},
   mens:{n:'Mens ter vergelijking',f:0,d:'Figuur van 1,80 m om de schaal te voelen.'},
   boerderij:{n:'Boerderij',f:0,meta:'33,7 × 13,3 m (plattegrond) · nok ± 9,4 m, dak met knik (geschat)',d:'Bakstenen boerderij met steil pannendak, zwart beschoten topgevel met witte windveren en een rij stalraampjes in de zijgevels. In de voorgevel de deeldeur met boog, een boograam en een zijdeur. Zet "Interieur boerderij" aan om binnen te kijken.'},
   deel:{n:'Deel / stal',f:0,meta:'open ruimte met 10 staanders',d:'Het open deel van de boerderij met twee rijen staanders en de trap naar de verdieping.'},
@@ -449,7 +457,7 @@ const TYPES={
   struik:{n:'Struiken / haag',f:0,meta:'1,50 m hoog',d:'Struiken en hagen van 1,50 m hoog op de groene vlakken van het plan, onder meer rond het bassin en langs het pad bij de kas.'},
   kipcaravan:{n:'Kipcaravan',f:0,meta:'± 11 × 4 m · ± 3,1 m hoog',d:'Verrijdbare kippenstal naast de Twickelschuur: donkere wanden met witte hoeken, licht gebogen grijs dak met witte boeiboord, witte deur en raam aan de kopse kant.'}
 };
-const PH={1:['Palen uitzetten','Staanders en gootstaanders staan in de grond, uitgelijnd op de boogafstand.'],2:['Bogen plaatsen','De bogen worden op de staanders geschoven; de kas krijgt zijn vorm.'],3:['Liggers en goot','Nok- en langsliggers en de goot koppelen alle frames aan elkaar.'],4:['Verbanden','Trekstangen, schoren, windverbanden en de kopgevels maken het skelet stijf. De ventilatieschermen met motor zitten in beide zijgevels. Schuine steunen verbinden elke boog links en rechts met de staanders.'],5:['Witte dakfolie','De witte folie ligt over beide tunnels en loopt in het midden tot in de goot. Zo ver was de bouw op de foto van december 2026.'],6:['Kopgevels dicht','De kopgevels worden dichtgemaakt; de kas is klaar voor gebruik.']};
+const PH={1:['Palen uitzetten','Staanders en gootstaanders staan in de grond, uitgelijnd op de boogafstand.'],2:['Bogen plaatsen','De bogen worden op de staanders geschoven; de kas krijgt zijn vorm.'],3:['Liggers en goot','Nok- en langsliggers en de goot koppelen alle frames aan elkaar.'],4:['Verbanden','Trekstangen, schoren, windverbanden en de kopgevels maken het skelet stijf. De ventilatieschermen met motor zitten in beide zijgevels. Schuine steunen verbinden elke boog links en rechts met de staanders.'],5:['Dak en voorgevel','De witte folie ligt over beide tunnels en loopt in het midden tot in de goot. De voorgevel aan het erf krijgt platen en dubbele deuren.'],6:['Achtergevel dicht','De achterste kopgevel wordt dichtgemaakt; de kas is klaar voor gebruik.']};
 
 /* ---------- renderer, scène ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -908,10 +916,43 @@ function ventZet(q){if(!q.doek)return;const H=q.H,y=H-(H-VENT.min)*q.p,f=Math.ma
   const r=.012+.062*Math.sqrt(q.p);q.plooi.scale.set(r*.75,1,r*1.5);q.plooi.position.y=VENT.min+r*.9;q.plooi.visible=q.p>.02;
   const a=q.koord.geometry.attributes.position;for(let i=3;i<a.count;i+=4)a.setY(i,y);a.needsUpdate=true}
 let ventT=performance.now();
-function ventStap(){const n=performance.now(),dt=Math.min(.1,(n-ventT)/1000);ventT=n;let om=false;VENT.zij.forEach(q=>{if(q.p===q.d)return;const v=dt/7;q.p=Math.abs(q.d-q.p)<=v?q.d:q.p+Math.sign(q.d-q.p)*v;ventZet(q);om=true});if(om)ventUI()}
+function ventStap(){const n=performance.now(),dt=Math.min(.1,(n-ventT)/1000);ventT=n;deurStap(dt);let om=false;VENT.zij.forEach(q=>{if(q.p===q.d)return;const v=dt/7;q.p=Math.abs(q.d-q.p)<=v?q.d:q.p+Math.sign(q.d-q.p)*v;ventZet(q);om=true});if(om)ventUI()}
 function ventUI(){VENT.zij.forEach((q,k)=>{const H=q.H||ventH(),y=H-(H-VENT.min)*q.p,s=document.getElementById('vS'+k),o=document.getElementById('vO'+k);if(document.activeElement!==s||q.p===q.d)s.value=Math.round(100-100*q.d);
     o.textContent=(q.p<.005?'dicht':'opening '+fmt((H-y)*100,0)+' cm')+(q.p!==q.d?(q.d>q.p?' ▼':' ▲'):'')})}
 function ventDoel(k,d){(document.getElementById('vSamen').checked?[0,1]:[k]).forEach(i=>VENT.zij[i].d=Math.max(0,Math.min(1,d)));ventUI()}
+/* voorgevel (erfkant) met dubbele deur per tunnel, naar het voorbeeld van Peter: platen in aluminium profielen */
+const DEUR=[{p:0,d:0},{p:0,d:0}]; // links en rechts gezien vanaf het erf; p = stand 0 (dicht) tot 1 (open), d = doel
+const plaatT=(()=>{const c=document.createElement('canvas');c.width=64;c.height=8;const x=c.getContext('2d');x.fillStyle='#eef3f3';x.fillRect(0,0,64,8);for(let i=0;i<64;i+=8){x.fillStyle=i%16?'#dfe7e8':'#d3dddf';x.fillRect(i,0,2,8)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,1);return t})();
+const gevM=new THREE.MeshStandardMaterial({color:0xcdd4d8,emissive:0xb8c0c5,emissiveIntensity:.3,roughness:.5});
+const plaatM=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xe8eeee,emissiveIntensity:.28,map:plaatT,roughness:.3,transparent:true,opacity:.66,side:THREE.DoubleSide,depthWrite:false}),blikM=new THREE.MeshStandardMaterial({color:0xaebcc0,emissive:0x9fb0b5,emissiveIntensity:.25,roughness:.4,metalness:.35,side:THREE.DoubleSide,flatShading:true});
+function bouwVoor(cx,z){const a=half(),dw=.35*a,k=cx<0?0:1,pts=archPts(cx,z),top=ay(.35),yr=top-.12,dh=Math.min(2.5,yr-.35);
+  const bar=(x0,y0,x1,y1,w,d,t,len,dz=0)=>{const l=Math.hypot(x1-x0,y1-y0),m=new THREE.Mesh(new THREE.BoxGeometry(l,w,d),gevM);m.position.set((x0+x1)/2,(y0+y1)/2,z+dz);m.rotation.z=Math.atan2(y1-y0,x1-x0);reg(m,t,len?l:undefined)};
+  const plaat=P0=>{const s=new THREE.Shape();P0.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));const m=new THREE.Mesh(new THREE.ShapeGeometry(s),plaatM);m.position.z=z+.045;reg(m,'voorgevel');m.castShadow=false};
+  // x van de boog op hoogte y, aan kant sg
+  const rand=(sg,y)=>{const q=pts.filter(p=>(p.x-cx)*sg>0);if(sg>0)q.reverse();if(y<=q[0].y)return q[0].x;for(let i=1;i<q.length;i++)if(q[i].y>=y){const f=(y-q[i-1].y)/(q[i].y-q[i-1].y||1);return q[i-1].x+(q[i].x-q[i-1].x)*f}return cx};
+  // kozijn: twee stijlen tot de boog, latei boven de deuren en regel daarboven
+  [-1,1].forEach(sg=>bar(cx+sg*(dw+.04),0,cx+sg*(dw+.04),top-.05,.08,.08,'deur',1));bar(cx-dw,dh+.06,cx+dw,dh+.06,.12,.08,'deur',1);bar(cx-dw,yr,cx+dw,yr,.05,.06,'deur',1);
+  // bovenlicht en boogdeel
+  plaat([[cx-dw,dh+.12],[cx+dw,dh+.12],[cx+dw,yr],[cx-dw,yr]]);bar(cx-dw,(dh+.12+yr)/2,cx+dw,(dh+.12+yr)/2,.02,.02,'voorgevel',0,.05);bar(cx,dh+.12,cx,yr,.03,.03,'voorgevel',0,.05);
+  plaat([[cx-dw,yr],...pts.filter(p=>Math.abs(p.x-cx)<dw).map(p=>[p.x,p.y]),[cx+dw,yr]]);
+  // zijvakken met tussenstijl en horizontale naden
+  [-1,1].forEach(sg=>{const xi=cx+sg*(dw+.08),q=pts.filter(p=>(p.x-cx)*sg>dw+.08).map(p=>[p.x,p.y]);if(sg>0)q.reverse();plaat([[q[0][0],0],...q,[xi,ay((dw+.08)/a)],[xi,0]]);
+    const xs=cx+sg*.72*a;bar(xs,0,xs,ay(.72),.05,.05,'gevel',1);bar(xi,.04,rand(sg,0),.04,.06,.05,'voorgevel',0);
+    for(let y=.78;y<ay(.42);y+=.78)bar(xi,y,rand(sg,y),y,.025,.02,'voorgevel',0,.055)});
+  // twee deurbladen, draaien naar buiten open
+  const q=DEUR[k];q.blad=[-1,1].map(sg=>{const g=new THREE.Group(),w=dw-.004,H=dh-.05,on=(m,x,y,dz)=>{m.position.set(-sg*x,y,dz);m.userData={type:'deurblad',k};m.castShadow=true;m.receiveShadow=true;g.add(m);picks.push(m);return m},b=(bw,bh,x,y,dz=0,m=gevM,d=.04)=>on(new THREE.Mesh(new THREE.BoxGeometry(bw,bh,d),m),x,y,dz);
+    g.position.set(cx+sg*dw,.04,z+.075);
+    b(.05,H,.025,H/2);b(.05,H,w-.025,H/2);b(w,.05,w/2,H-.025);b(w,.05,w/2,.025);b(w,.03,w/2,.42);[.42+(H-.42)/3,.42+(H-.42)*2/3].forEach(y=>b(w,.025,w/2,y));
+    const pg=new THREE.PlaneGeometry(w-.08,H-.45),u=pg.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,u.getX(i)*w);on(new THREE.Mesh(pg,plaatM),w/2,.42+(H-.42)/2,0).castShadow=false;
+    // blikken onderplaat met geperst kruis
+    {const X=(w-.08)/2,Y=.18,D=.035,c=[[-X,-Y],[X,-Y],[X,Y],[-X,Y]],v=[];c.forEach((p,i)=>{const n=c[(i+1)%4];v.push(p[0],p[1],0,n[0],n[1],0,0,0,D)});const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));bg.computeVertexNormals();on(new THREE.Mesh(bg,blikM),w/2,.23,.005)}
+    // handgreep
+    b(.03,.34,w-.06,1.12,.075,ventZ,.03);[.98,1.26].forEach(y=>b(.03,.03,w-.06,y,.045,ventZ,.06));
+    g.userData.sg=sg;cur.ph[TYPES.deurblad.f].add(g);return g});deurZet(q)}
+function deurZet(q){const e=q.p*q.p*(3-2*q.p);if(q.blad)q.blad.forEach(g=>g.rotation.y=g.userData.sg*e*1.85)}
+function deurUI(){DEUR.forEach((q,k)=>{const b=document.getElementById('dK'+k);b.textContent=(k?'Rechter':'Linker')+'deuren '+(q.d>.5?'sluiten':'openen');b.setAttribute('aria-pressed',q.d>.5)})}
+function deurDoel(k,d){DEUR[k].d=d;if(+phase.value<5){phase.value=5;applyVis()}deurUI()}
+function deurStap(dt){DEUR.forEach(q=>{if(q.p===q.d)return;const v=dt/2.2;q.p=Math.abs(q.d-q.p)<=v?q.d:q.p+Math.sign(q.d-q.p)*v;deurZet(q)})}
 function kasGeo(single){
   const a=half(),L=P.L,n=Math.max(1,Math.round(L/P.bay)),zs=[];for(let i=0;i<=n;i++)zs.push(-L/2+i*L/n);
   const cxs=single?[0]:[-a,a],xo=single?a:P.w,ty=tieY(),ts=ST,hU=archPts(-a,0)[0].y,hB=single?hU:archPts(-a,0).pop().y;
@@ -929,7 +970,8 @@ function kasGeo(single){
         // vlak profiel van de boog naar de gootrand: hierop ligt de folie
         {const A=V(cx-sg*(ts+.02)*a,ay(ts+.02)+R,z),B=V(sg*.17,P.h+.16,z),l=A.distanceTo(B),m=new THREE.Mesh(new THREE.BoxGeometry(l,.03,.07),steel);m.position.copy(A).add(B).multiplyScalar(.5);m.rotation.z=Math.atan2(B.y-A.y,B.x-A.x);reg(m,'gootprofiel',l)}}
       [-1,1].forEach(sg=>{const top=V(cx+sg*.37*a,ay(.37)-R,z);cyl(V(cx+sg*.03*a,ty,z),top,R*.7,'schoor');cyl(top,V(cx+sg*.62*a,ty,z),R*.7,'schoor')});
-      if(i===0||i===n){const zz=z;[-.75,-.32,.32,.75].forEach(s=>cyl(V(cx+s*a,0,zz),V(cx+s*a,ay(s),zz),R*.8,s*s<.2?'deur':'gevel'));
+      if(i===n&&!single)bouwVoor(cx,z);
+      else if(i===0||i===n){const zz=z;[-.75,-.32,.32,.75].forEach(s=>cyl(V(cx+s*a,0,zz),V(cx+s*a,ay(s),zz),R*.8,s*s<.2?'deur':'gevel'));
         cyl(V(cx-.32*a,2.3,zz),V(cx+.32*a,2.3,zz),R*.8,'deur')}
     });
   });
@@ -955,11 +997,11 @@ function kasGeo(single){
     for(let j=1;j<pts.length;j++)arc+=pts[j].distanceTo(pts[j-1]);
     const sh=new THREE.Shape();sh.moveTo(cx-a,0);pts.forEach(q=>sh.lineTo(q.x,q.y));sh.lineTo(cx+a,0);sh.lineTo(cx-a,0);
     let A=0;const sp=sh.getPoints();for(let j=0;j<sp.length;j++){const p=sp[j],q=sp[(j+1)%sp.length];A+=p.x*q.y-q.x*p.y}area+=Math.abs(A)/2;
-    [-L/2,L/2].forEach(z=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),foilM);m.position.z=z;reg(m,'folie');m.castShadow=false});
+    (single?[-L/2,L/2]:[-L/2]).forEach(z=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),foilM);m.position.z=z;reg(m,'folie');m.castShadow=false});
   });
   if(single)[-xo,xo].forEach(x=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(L,hU),foilM);m.rotation.y=Math.PI/2;m.position.set(x,hU/2,0);reg(m,'folie');m.castShadow=false});
   if(!single){bouwVent(xo,L,zs);const v=new THREE.Mesh(new THREE.PlaneGeometry(2*xo-.1,L-.1),kasVloerM);v.rotation.x=-Math.PI/2;v.position.y=.035;v.receiveShadow=true;cur.ph[1].add(v)}
-  return {arc,area,n,dak,foil:dak+2*P.h*L+2*area};
+  return {arc,area,n,dak,foil:dak+2*P.h*L+area};
 }
 const VRIJ={px:1908.5,py:764.5,aan:false};
 function placeSub(){if(!sub2)return;const s=FOTO.pxm,wx=(VRIJ.px-FOTO.cx)/s,wz=(VRIJ.py-FOTO.cy)/s,t=twin.rotation.y;sub2.position.set(wx*Math.cos(t)-wz*Math.sin(t),0,wx*Math.sin(t)+wz*Math.cos(t))}
@@ -1014,7 +1056,7 @@ function applyVis(){const f=+phase.value;for(let k=1;k<=6;k++){phases[k].visible
   document.getElementById('phNow').style.display=f===5?'inline-block':'none'}
 function renderNumbers(){
   const ground=2*P.w*P.L,vol=extras.area*P.L,steelM=Object.keys(stats).reduce((s,k)=>s+(k==='goot'?0:stats[k].m),0);
-  const k=[[fmt(ground,0)+' m²','teeltoppervlak'],[fmt(vol,0)+' m³','luchtvolume'],[fmt(extras.foil,0)+' m²','folie (dak, zij- en kopgevels)'],[(extras.n+1)+' frames','boog om de '+fmt(P.L/extras.n,2)+' m'],[fmt(extras.arc/2,1)+' m','lengte één boog'],[fmt(steelM,0)+' m','buis in totaal']];
+  const k=[[fmt(ground,0)+' m²','teeltoppervlak'],[fmt(vol,0)+' m³','luchtvolume'],[fmt(extras.foil,0)+' m²','folie (dak, zijkanten, achtergevel)'],[(extras.n+1)+' frames','boog om de '+fmt(P.L/extras.n,2)+' m'],[fmt(extras.arc/2,1)+' m','lengte één boog'],[fmt(steelM,0)+' m','buis in totaal']];
   document.getElementById('kpi').innerHTML=k.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   document.getElementById('bom').innerHTML=Object.keys(TYPES).filter(t=>stats[t]).map(t=>`<tr class="clk" data-t="${t}"><td>${TYPES[t].n}</td><td class="n">${stats[t].c}</td><td class="n">${t==='goot'?'–':fmt(stats[t].m,0)+' m'}</td></tr>`).join('');
 }
@@ -1027,7 +1069,7 @@ function select(type){if(kaart){activeBoom=null;kaart.style.display='none'}
   if(!type){box.innerHTML='<h2>Onderdeel</h2><p>Klik op een gebouw, boom, kas of het bassin – of kies hierboven een plek.</p>';return}
   [...picks,...gebPicks].forEach(m=>{if(m.userData.type===type&&type!=='mens'){m.userData.orig=m.material;m.material=type==='folie'||type==='dakfolie'?foilHl:hl}});
   const T=TYPES[type],s=stats[type];let meta='Fase '+T.f+' · '+PH[T.f]?.[0];
-  if(type==='folie')meta='Fase 6 · '+fmt(2*extras.area,0)+' m² folie';else if(type==='dakfolie')meta='Fase 5 · '+fmt(extras.dak,0)+' m² folie';else if(type==='goot')meta='Fase 3 · '+fmt(P.L,0)+' m goot';
+  if(type==='folie')meta='Fase 6 · '+fmt(extras.area,0)+' m² folie';else if(type==='dakfolie')meta='Fase 5 · '+fmt(extras.dak,0)+' m² folie';else if(type==='goot')meta='Fase 3 · '+fmt(P.L,0)+' m goot';
   else if(s)meta+=' · '+s.c+' stuks · '+fmt(s.m,0)+' m buis';
   if(type==='mens')meta='Schaalfiguur';if(T.meta)meta=T.meta+' · gemeten op de luchtfoto, hoogte geschat';
   box.innerHTML='<h2>Onderdeel</h2><h3></h3><div class="meta"></div><p></p>';
@@ -1373,6 +1415,7 @@ renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clie
   {const lp=document.getElementById('legPop'),open=lp.style.display==='block';lp.style.display=(h&&h.object.userData.type==='kipcaravan'&&!open)?'block':'none'}
   if(h&&h.object.userData.type==='fruitboom'&&h.instanceId!=null){const i=h.object.userData.kind==='c'?Math.floor(h.instanceId/2):h.instanceId,f=VEG.f[i];
     if(f&&f[2]===1){const b=OUDEBOMEN.find(o=>o.px===f[0]&&o.py===f[1]);if(b){selectBoom(b);return}}}
+  if(h&&h.object.userData.type==='deurblad'){const k=h.object.userData.k;deurDoel(k,DEUR[k].d>.5?0:1)}
   if(h&&h.object.userData.type==='ventmotor'){const k=twin.worldToLocal(h.point.clone()).x>0?1:0,q=VENT.zij[k];q.d=q.d>.5?0:1;ventUI()}
   if(h&&h.object.userData.type==='gw'){const p=h.object.userData.put;{const q=gwPut(p);selectBoom({kop:'Grondwaterput '+p[0],px:p[1],py:p[2],y:2.2+dY(q.x,q.z),soort:p[3]+' cm onder maaiveld',ras:AHN.h?'Maaiveld NAP +'+fmt(q.mv,2)+' m · grondwater NAP +'+fmt(q.gw,2)+' m':'Grondwaterstand ± '+fmt(p[3]/100,2)+' m diep',notitie:GWINFO})};return}
   if(h&&h.object.userData.type==='extra'){const b=h.object.userData.b,S=SOORTEN[b.soort]||SOORTEN.boom;selectBoom({kop:(b.vast?'':'Bijgeplaatst: ')+S.n,px:b.px,py:b.py,y:S.h+.8,soort:S.n,ras:'± '+fmt(S.h,1)+' m hoog',notitie:b.vast?'Bijgeplaatst op 28 november 2026.':'Zelf bijgeplaatst (nr. '+(h.object.userData.idx+1)+'), nog alleen in deze browser. Verwijderen kan in de lijst onder Bomen bijplaatsen.'});return}
@@ -1390,7 +1433,7 @@ document.getElementById('bom').addEventListener('click',e=>{const tr=e.target.cl
 /* ---------- bediening ---------- */
 phase.addEventListener('input',applyVis);
 [0,1].forEach(k=>document.getElementById('vS'+k).addEventListener('input',e=>ventDoel(k,1-e.target.value/100)));
-{const b=(id,f)=>document.getElementById(id).onclick=f;b('vOp',()=>{VENT.zij.forEach(q=>q.d=0);ventUI()});b('vNeer',()=>{VENT.zij.forEach(q=>q.d=1);ventUI()});b('vStop',()=>{VENT.zij.forEach(q=>q.d=q.p);ventUI()})}
+{const b=(id,f)=>document.getElementById(id).onclick=f;[0,1].forEach(k=>b('dK'+k,()=>deurDoel(k,DEUR[k].d>.5?0:1)));b('vOp',()=>{VENT.zij.forEach(q=>q.d=0);ventUI()});b('vNeer',()=>{VENT.zij.forEach(q=>q.d=1);ventUI()});b('vStop',()=>{VENT.zij.forEach(q=>q.d=q.p);ventUI()})}
 document.getElementById('phPrev').onclick=()=>{phase.value=Math.max(1,+phase.value-1);applyVis()};
 document.getElementById('phNext').onclick=()=>{phase.value=Math.min(6,+phase.value+1);applyVis()};
 [tMaten,tMens,tOmg,tGeb,tVeg,tInt,tAgro,tGw].forEach(t=>t.addEventListener('change',applyVis));
@@ -1402,7 +1445,7 @@ let fly=null;
 const W2=v=>v.applyMatrix4(twin.matrixWorld);
 function objView(t,kant,d=24){const g=geb.children.find(c=>c.userData.g&&c.userData.g.t===t),p=g.position,r=g.rotation.y,fx=Math.sin(r)*kant,fz=Math.cos(r)*kant,rx=Math.cos(r),rz=-Math.sin(r);
   return [V(p.x+fx*d+rx*d*.45,d*.4,p.z+fz*d+rz*d*.45),V(p.x,2.5,p.z)]}
-const VIEWS={vent:()=>{if(+phase.value<4){phase.value=4;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(P.w-6.2,1.75,8.2)),twin.localToWorld(V(P.w,1.05,innerWidth>900?3.6:1))]},wadi:()=>{const {x,z}=wadiPt.m;return [V(x+9,dY(x,z)+6.5,z+9),V(x,dY(x,z)-.7,z)]},trekker:()=>{document.getElementById('tTrek').checked=true;setTimeout(()=>volgTrekker=true,1300);const p=trekker.g.position;return [V(p.x+12,p.y+6,p.z+12),V(p.x,p.y+1,p.z)]},grondwater:()=>{tGw.checked=true;applyVis();const s=FOTO.pxm,x=(2300-FOTO.cx)/s,z=(700-FOTO.cy)/s;return [V(x-150,95,z+210),V(x+10,-3,z-20)]},overzicht:()=>[W2(V(P.w*3.2,24,P.L*1.05)),W2(V(0,2,0))],binnen:()=>[W2(V(-P.w/2,1.7,P.L/2-1.5)),W2(V(-P.w/2,2.3,-P.L/2))],gevel:()=>[W2(V(0,3.2,P.L/2+P.w*2.6)),W2(V(0,2.6,0))],boven:()=>[V(.01,P.L*2.4,.01),V(0,0,0)],boomgaard:()=>{const s=FOTO.pxm,cx=(1860-FOTO.cx)/s,cz=(1494-FOTO.cy)/s;return [V(cx+14,22,cz+30),V(cx,2,cz)]},landschap:()=>[V(-180,520,620),V(190,0,110)],woonhuis:()=>objView('woonhuis',1),schuur:()=>objView('schuur',-1),kipcaravan:()=>objView('kipcaravan',1,14),
+const VIEWS={deuren:()=>{if(+phase.value<5){phase.value=5;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(-2,2.3,P.L/2+(innerWidth>900?15:24))),twin.localToWorld(V(innerWidth>900?2:0,1.6,P.L/2))]},vent:()=>{if(+phase.value<4){phase.value=4;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(P.w-6.2,1.75,8.2)),twin.localToWorld(V(P.w,1.05,innerWidth>900?3.6:1))]},wadi:()=>{const {x,z}=wadiPt.m;return [V(x+9,dY(x,z)+6.5,z+9),V(x,dY(x,z)-.7,z)]},trekker:()=>{document.getElementById('tTrek').checked=true;setTimeout(()=>volgTrekker=true,1300);const p=trekker.g.position;return [V(p.x+12,p.y+6,p.z+12),V(p.x,p.y+1,p.z)]},grondwater:()=>{tGw.checked=true;applyVis();const s=FOTO.pxm,x=(2300-FOTO.cx)/s,z=(700-FOTO.cy)/s;return [V(x-150,95,z+210),V(x+10,-3,z-20)]},overzicht:()=>[W2(V(P.w*3.2,24,P.L*1.05)),W2(V(0,2,0))],binnen:()=>[W2(V(-P.w/2,1.7,P.L/2-1.5)),W2(V(-P.w/2,2.3,-P.L/2))],gevel:()=>[W2(V(0,3.2,P.L/2+P.w*2.6)),W2(V(0,2.6,0))],boven:()=>[V(.01,P.L*2.4,.01),V(0,0,0)],boomgaard:()=>{const s=FOTO.pxm,cx=(1860-FOTO.cx)/s,cz=(1494-FOTO.cy)/s;return [V(cx+14,22,cz+30),V(cx,2,cz)]},landschap:()=>[V(-180,520,620),V(190,0,110)],woonhuis:()=>objView('woonhuis',1),schuur:()=>objView('schuur',-1),kipcaravan:()=>objView('kipcaravan',1,14),
   eiken:()=>{const s=FOTO.pxm,x=(2475-FOTO.cx)/s,z=(1454-FOTO.cy)/s;return [V(x+45,14,z-35),V(x,9,z)]},agro:()=>{const s=FOTO.pxm,x=(AGRO.ctr[0]-FOTO.cx)/s,z=(AGRO.ctr[1]-FOTO.cy)/s;return [V(x-70,120,z-170),V(x,0,z)]},erfbepl:()=>{const b=bas.position;return [V(b.x+55,60,b.z+70),V(b.x+12,0,b.z-8)]},erf:()=>[V(-150,175,-70),V(-15,0,90)],voorkant:()=>{const b=barnGrp.position,r=barnGrp.rotation.y,fx=Math.sin(r),fz=Math.cos(r);return [V(b.x+fx*42-fz*16,6,b.z+fz*42+fx*16),V(b.x+fx*14,4,b.z+fz*14)]},boerderij:()=>{tInt.checked=true;applyVis();const b=barnGrp.position,r=barnGrp.rotation.y;return [V(b.x+Math.sin(r)*30-Math.cos(r)*12,26,b.z+Math.cos(r)*30+Math.sin(r)*12),V(b.x+Math.sin(r)*6,0,b.z+Math.cos(r)*6)]},bassin:()=>{const b=bas.position;return [V(b.x+27,14,b.z+30),V(b.x,-1,b.z)]}};
 controls.addEventListener('start',()=>volgTrekker=false);
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>tkZet(false)));
@@ -1440,7 +1483,7 @@ function zetZon(){
   sun.position.copy(dir).multiplyScalar(260);sun.target.position.set(0,0,0);
   const dag=Math.max(0,Math.min(1,(p.el+6)/14)),boven=Math.max(0,Math.min(1,p.el/12));
   const hg=Math.max(0,Math.sin(el))**2;sun.intensity=.95*boven*(1-.42*hg);sun.color.copy(mix(0xff8a3d,0xfff0d8,p.el/35));
-  dakB.color.set(0xe4eaee).multiplyScalar(.1+.9*dag);dakM.emissiveIntensity=.2*dag;
+  dakB.color.set(0xe4eaee).multiplyScalar(.1+.9*dag);dakM.emissiveIntensity=.2*dag;gevM.emissiveIntensity=.3*dag;plaatM.emissiveIntensity=.28*dag;blikM.emissiveIntensity=.25*dag;
   if(hemi){hemi.intensity=.12+.5*dag-.13*hg;hemi.color.copy(mix(0x2a3550,0xdcecff,dag))}
   const sch=p.el>-6&&p.el<8?1-Math.abs(p.el-1)/7:0,top=mix(0x0b1328,0x2f7fd6,dag),bot=mix(0x1a2340,0xd9ecf7,dag).lerp(new THREE.Color(0xf0a060),Math.max(0,sch)*.7);
   const x=skyC.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#'+top.getHexString());gr.addColorStop(.62,'#'+top.clone().lerp(bot,.55).getHexString());gr.addColorStop(1,'#'+bot.getHexString());
