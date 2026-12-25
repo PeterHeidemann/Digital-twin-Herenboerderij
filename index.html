@@ -273,6 +273,14 @@ aside#paneel{width:420px}
     <div class="tab" data-tab="kassen" id="kasDet" hidden>
       <p class="tabkop">Tunnelkassen · 2 × 9,60 × 36 m · in aanbouw</p>
     <section>
+      <h2>Gewassen</h2>
+      <label style="display:flex;gap:8px;align-items:center;margin:2px 0 8px"><input type="checkbox" id="tGewas" checked> Gewassen tonen</label>
+      <div class="bp"><label for="gK0" style="width:86px">Linkerkas</label><select id="gK0"></select></div>
+      <div class="bp"><label for="gK1" style="width:86px">Rechterkas</label><select id="gK1"></select></div>
+      <div class="zk"><button data-v="gewas">Bekijk van binnen</button></div>
+      <small>Links en rechts gezien vanaf het erf. Elk gewas staat in twee bedden met een pad van strooisel in het midden.</small>
+    </section>
+    <section>
       <h2>Ventilatie</h2>
       <div class="zk"><button id="vOp">▲ Scherm omhoog (dicht)</button><button id="vNeer">▼ Scherm omlaag (open)</button><button id="vStop">■ Stop</button></div>
       <div class="zr"><label for="vS0">Linkerkant</label><output id="vO0">dicht</output></div>
@@ -421,6 +429,8 @@ const TYPES={
   looprail:{n:'Looprail',f:5,d:'Rail boven de deuropening en de zijvakken, waar de schuifdeuren aan hangen.'},
   deurblad:{n:'Dubbele schuifdeur',f:5,meta:'2 deurbladen per gevel',d:'Hangt aan rollen en schuift langs de gevel opzij. Lichtdoorlatende platen in een aluminium raam, met een blikken onderplaat en zwarte handgrepen. Klik op de deur om hem te openen of te sluiten.'},
   deur:{n:'Deurkozijn',f:4,d:'Stijlen en latei rond de deuropening in de kopgevel van elke tunnel.'},
+  g_tomaat:{n:'Tomatenplanten',f:0,kaal:1,meta:'rechterkas',d:'Tomaten in twee bedden, aan touwen opgebonden aan een draad boven elke rij. Plantafstand 50 cm, rijen ongeveer 1 m uit elkaar. Op het bed ligt een druppelslang.'},
+  strooipad:{n:'Middenpad',f:0,kaal:1,meta:'1,80 m breed',d:'Pad met strooisel tussen de twee bedden, van de voordeur tot de achterdeur.'},
   steun:{n:'Schuine steun',f:4,meta:'4 per frame',d:'Buis van de trekstang naar de staander, aan beide kanten van elke boog. Naar de middenstaander, onder de goot, staat hij schuiner dan aan de buitenkant.'},
   gootprofiel:{n:'Gootprofiel',f:4,d:'Vlak profiel van de boog naar de rand van de goot. Hierop loopt de dakfolie door, zodat het regenwater in de goot komt.'},
   dakfolie:{n:'Witte dakfolie',f:5,d:'Witte folie over beide tunnels, van de zijgevels tot in de goot in het midden. Laat verstrooid licht door.'},
@@ -988,6 +998,48 @@ function deurZet(q){const e=q.p*q.p*(3-2*q.p);if(q.blad)q.blad.forEach(g=>g.posi
 function deurUI(){DEUR.forEach((q,k)=>{const b=document.getElementById('dK'+k);b.textContent=DNAAM[k]+(q.d>.5?' sluiten':' openen');b.setAttribute('aria-pressed',q.d>.5)})}
 function deurDoel(k,d){DEUR[k].d=d;if(+phase.value<5){phase.value=5;applyVis()}deurUI()}
 function deurStap(dt){DEUR.forEach(q=>{if(q.p===q.d)return;const v=dt/2.2;q.p=Math.abs(q.d-q.p)<=v?q.d:q.p+Math.sign(q.d-q.p)*v;deurZet(q)})}
+/* ---------- gewassen in de kas ----------
+   Per tunnel (0 = links, 1 = rechts, gezien vanaf het erf) staat in TEELT welk gewas er groeit.
+   Nieuw gewas: voeg een regel toe aan GEWAS met naam, tekst en een bouwfunctie(groep, cx, lay). De bedden en het pad komen vanzelf. */
+const TEELT=['leeg','tomaat'];let gewasG=[null,null];
+const korrelT=(basis,kl,n,w,l,rx,ry)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=basis;x.fillRect(0,0,256,256);let q=11;const rn=()=>(q=(q*16807)%2147483647)/2147483647;
+  for(let i=0;i<n;i++){x.save();x.translate(rn()*256,rn()*256);x.rotate(rn()*3.14);x.fillStyle=kl[Math.floor(rn()*kl.length)];const a=w*(.5+rn()),b=l*(.4+rn());x.fillRect(-b/2,-a/2,b,a);x.restore()}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t};
+const strooiM=new THREE.MeshStandardMaterial({map:korrelT('#a98656',['#c9a877','#b8935f','#8f6d43','#d8bd8f','#9c7a4c','#7a5c38'],2600,4,15,1.5,28),roughness:1}),
+  bedM=new THREE.MeshStandardMaterial({map:korrelT('#4a3626',['#5a4330','#3c2b1e','#664d38','#33241a'],2200,5,7,2,20),roughness:1}),
+  loofM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,side:THREE.DoubleSide}),vruchtM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.32}),touwM=new THREE.LineBasicMaterial({color:0xe9e6da,transparent:true,opacity:.75}),slangM=new THREE.MeshStandardMaterial({color:0x15171a,roughness:.6}),leegM=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false});
+// twee bedden met een pad van strooisel in het midden; lay.rijen = x van elke plantrij, lay.z = halve bedlengte
+function legBedden(g,cx,type){const a=half(),pad=1.8,bw=Math.max(.8,a-pad/2-.8),z=P.L/2-1.6,rijen=[];
+  const vlak=(w,h,l,m,x)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),m);o.position.set(x,h/2,0);o.receiveShadow=true;g.add(o);return o};
+  const pd=vlak(pad,.06,P.L-.3,strooiM,cx);pd.userData={type:'strooipad'};picks.push(pd);
+  [-1,1].forEach(s=>{const x=cx+s*(pad/2+bw/2),b=vlak(bw,.12,z*2,bedM,x);b.userData={type};picks.push(b);
+    const n=Math.max(1,Math.round(bw/1.05)),st=bw/n;for(let i=0;i<n;i++)rijen.push(x-bw/2+st*(i+.5));
+    // onzichtbaar blok, zodat een klik op de planten het gewas aanwijst
+    const k=new THREE.Mesh(new THREE.BoxGeometry(bw,1.9,z*2),leegM);k.position.set(x,1.05,0);k.userData={type,geenHl:true};picks.push(k);g.add(k)});
+  return{rijen,z}}
+// tomatenplant van 1,9 m: stengel, samengestelde bladeren en trossen (onderaan rijp, bovenaan groen)
+const TOMAAT=(()=>{let q=5;const rn=()=>(q=(q*16807)%2147483647)/2147483647,c=new THREE.Color(),maak=()=>({p:[],k:[]}),B=maak(),F=maak();
+  const tri=(o,a,b,d,kl)=>{[a,b,d].forEach(v=>{o.p.push(v.x,v.y,v.z);o.k.push(kl.r,kl.g,kl.b)})};
+  const H=1.9,sx=y=>Math.sin(y*4)*.025,sz=y=>Math.cos(y*3.3)*.025;
+  for(let i=0;i<8;i++)for(let j=0;j<4;j++){const y0=H*i/8,y1=H*(i+1)/8,R=.013-.005*i/8,p=(y,t)=>V(sx(y)+Math.cos(t)*R,y,sz(y)+Math.sin(t)*R),t0=j*1.571,t1=t0+1.571;c.setHex(0x6d8b3f);tri(B,p(y0,t0),p(y1,t0),p(y1,t1),c);tri(B,p(y0,t0),p(y1,t1),p(y0,t1),c)}
+  for(let i=0;i<22;i++){const f=i/21,y=.42+f*(H-.42),d=i*2.4+rn()*.5,len=(f>.85?.2:.42-.08*f)*(.85+rn()*.3),dir=V(Math.cos(d),0,Math.sin(d)),dw=V(-dir.z,0,dir.x),op=t=>V(sx(y),y,sz(y)).addScaledVector(dir,len*t).add(V(0,len*(.38*t-.85*t*t),0));
+    c.setHex([0x3f7a2c,0x4c8a34,0x356b28,0x5a9638][i%4]);if(f>.85)c.setHex(0x74ab48);
+    const lob=(t,s,g)=>{const o=op(t),u=dir.clone().multiplyScalar(s?.45:1).addScaledVector(dw,s*.9).normalize(),n=V(-u.z,0,u.x),L=len*g,e=o.clone().addScaledVector(u,L).add(V(0,-L*.3,0)),m=o.clone().addScaledVector(u,L*.45).add(V(0,L*.06,0));
+      tri(B,o,m.clone().addScaledVector(n,L*.27).add(V(0,-L*.1,0)),e,c);tri(B,o,e,m.clone().addScaledVector(n,-L*.27).add(V(0,-L*.1,0)),c)};
+    [.4,.7].forEach((t,k)=>{lob(t,1,.5-.08*k);lob(t,-1,.5-.08*k)});lob(.82,0,.5)}
+  const bol=new THREE.SphereGeometry(1,7,5).toNonIndexed(),bp=bol.attributes.position,bn=bol.attributes.normal,N=[];
+  [[.5,0xc8201a],[.8,0xd6341c],[1.1,0xe07a22],[1.4,0x8fae3e]].forEach(([y,kl],i)=>{const d=i*2.1+.6;for(let j=0;j<5;j++){const R=.036-.004*i,x=sx(y)+Math.cos(d)*.1+((j%2)-.5)*.062,z=sz(y)+Math.sin(d)*.1+((j>>1)-.5)*.05,yy=y-j*.032;c.setHex(kl);if(j===4&&i)c.offsetHSL(.05,0,.02);for(let v=0;v<bp.count;v++){F.p.push(x+bp.getX(v)*R,yy+bp.getY(v)*R*.92,z+bp.getZ(v)*R);F.k.push(c.r,c.g,c.b);N.push(bn.getX(v),bn.getY(v),bn.getZ(v))}}});
+  return{blad:()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(B.k,3));g.computeVertexNormals();return g},
+    vrucht:()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(F.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(F.k,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return g}}})();
+const GEWAS={leeg:{n:'Leeg'},
+  tomaat:{n:'Tomaten',type:'g_tomaat',bouw(g,cx,{rijen,z}){const st=.5,n=Math.floor((2*z-.6)/st)+1,N=n*rijen.length,bl=new THREE.InstancedMesh(TOMAAT.blad(),loofM,N),vr2=new THREE.InstancedMesh(TOMAAT.vrucht(),vruchtM,N),O=new THREE.Object3D(),yd=tieY()-.06,lijn=[],c=new THREE.Color();let i=0;
+    rijen.forEach(x=>{for(let j=0;j<n;j++,i++){const zz=-(n-1)*st/2+j*st,s=.92+vr(x,zz,1)*.16;O.position.set(x+(vr(x,zz,2)-.5)*.06,.1,zz+(vr(x,zz,3)-.5)*.08);O.rotation.set(0,vr(x,zz,4)*6.283,0);O.scale.set(s,s,s);O.updateMatrix();bl.setMatrixAt(i,O.matrix);vr2.setMatrixAt(i,O.matrix);bl.setColorAt(i,c.setScalar(.86+vr(x,zz,5)*.26));lijn.push(x,.15,zz,x,yd,zz)}
+      // draad boven de rij waaraan de touwen hangen, en druppelslang op het bed
+      lijn.push(x,yd,-z,x,yd,z);const sl=new THREE.Mesh(new THREE.BoxGeometry(.022,.022,2*z),slangM);sl.position.set(x+.09,.131,0);g.add(sl)});
+    bl.castShadow=true;bl.receiveShadow=true;[bl,vr2].forEach(m=>{m.frustumCulled=false;g.add(m)});
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(lijn,3)),touwM));return N}}};
+function bouwGewas(){gewasG=TEELT.map((t,k)=>{const G=GEWAS[t],g=new THREE.Group(),cx=(k?1:-1)*half();if(G.bouw){const n=G.bouw(g,cx,legBedden(g,cx,G.type));TYPES[G.type].meta=(TEELT[0]===TEELT[1]?'beide kassen':k?'rechterkas':'linkerkas')+' · '+n+' planten per kas · 2 bedden'}twin.add(g);return g});gewasVis()}
+function gewasVis(){const aan=document.getElementById('tGewas').checked&&+phase.value>=4;gewasG.forEach(g=>{if(g)g.visible=aan})}
 function kasGeo(single){
   const a=half(),L=P.L,n=Math.max(1,Math.round(L/P.bay)),zs=[];for(let i=0;i<=n;i++)zs.push(-L/2+i*L/n);
   const cxs=single?[0]:[-a,a],xo=single?a:P.w,ty=tieY(),ts=ST,hU=archPts(-a,0)[0].y,hB=single?hU:archPts(-a,0).pop().y;
@@ -1048,6 +1100,7 @@ function build(){
   // vrijstaande tunnelkas: wel gepland, nog niet gebouwd -> zet VRIJ.aan op true om hem te tonen
   if(VRIJ.aan){sub2=new THREE.Group();twin.add(sub2);phases2={};for(let k=1;k<=6;k++){phases2[k]=new THREE.Group();sub2.add(phases2[k])}
   cur={ph:phases2,count:false};kasGeo(true);cur={ph:phases,count:true};}else{sub2=null;phases2={}}
+  bouwGewas();
   const a=half(),L=P.L,xo=P.w;
   // mens
   {const g=new THREE.Group(),mm=new THREE.MeshStandardMaterial({color:0x2f5fa8,roughness:.8});
@@ -1085,7 +1138,7 @@ const on=tMaten.checked&&camera.position.distanceTo(twin.position)<75,W=stage.cl
 /* ---------- zichtbaarheid & cijfers ---------- */
 const tGw=document.getElementById('tGw');
 const phase=document.getElementById('phase'),tMaten=document.getElementById('tMaten'),tMens=document.getElementById('tMens'),tOmg=document.getElementById('tOmg'),tLbl=document.getElementById('tLbl'),tVeg=document.getElementById('tVeg'),tGeb=document.getElementById('tGeb'),tInt=document.getElementById('tInt'),tAgro=document.getElementById('tAgro');
-function applyVis(){const f=+phase.value;for(let k=1;k<=6;k++){phases[k].visible=k<=f;if(phases2[k])phases2[k].visible=k<=f}
+function applyVis(){const f=+phase.value;gewasVis();for(let k=1;k<=6;k++){phases[k].visible=k<=f;if(phases2[k])phases2[k].visible=k<=f}
   phases[0].children.forEach(o=>o.visible=o.name==='mens'?tMens.checked:tMaten.checked);env.visible=tOmg.checked;geb.visible=tGeb.checked;if(typeof agroG!=='undefined')agroG.visible=tAgro.checked;if(typeof erfG!=='undefined'){erfG.visible=tVeg.checked;zichtG.visible=tLbl.checked}if(barnRoof)barnRoof.visible=!tInt.checked;if(typeof gwOnder!=='undefined')zetGW(tGw.checked);veg.visible=tVeg.checked;
   document.getElementById('phName').textContent=f+'. '+PH[f][0];document.getElementById('phText').textContent=PH[f][1];
   document.getElementById('phNow').style.display=f===5?'inline-block':'none'}
@@ -1102,11 +1155,11 @@ function select(type){if(kaart){activeBoom=null;kaart.style.display='none'}
   [...picks,...gebPicks].forEach(m=>{if(m.userData.orig){m.material=m.userData.orig;delete m.userData.orig}});sel=type;
   const box=document.getElementById('info');
   if(!type){box.innerHTML='<h2>Onderdeel</h2><p>Klik op een gebouw, boom, kas of het bassin – of kies hierboven een plek.</p>';return}
-  [...picks,...gebPicks].forEach(m=>{if(m.userData.type===type&&type!=='mens'){m.userData.orig=m.material;m.material=type==='folie'||type==='dakfolie'?foilHl:hl}});
+  [...picks,...gebPicks].forEach(m=>{if(m.userData.type===type&&type!=='mens'&&!m.userData.geenHl){m.userData.orig=m.material;m.material=type==='folie'||type==='dakfolie'?foilHl:hl}});
   const T=TYPES[type],s=stats[type];let meta='Fase '+T.f+' · '+PH[T.f]?.[0];
   if(type==='folie')meta='Fase 5 · '+fmt(extras.area,0)+' m² folie';else if(type==='dakfolie')meta='Fase 5 · '+fmt(extras.dak,0)+' m² folie';else if(type==='goot')meta='Fase 3 · '+fmt(P.L,0)+' m goot';
   else if(s)meta+=' · '+s.c+' stuks · '+fmt(s.m,0)+' m buis';
-  if(type==='mens')meta='Schaalfiguur';if(T.meta)meta=T.meta+' · gemeten op de luchtfoto, hoogte geschat';
+  if(type==='mens')meta='Schaalfiguur';if(T.meta)meta=T.meta+(T.kaal?'':' · gemeten op de luchtfoto, hoogte geschat');
   box.innerHTML='<h2>Onderdeel</h2><h3></h3><div class="meta"></div><p></p>';
   box.querySelector('h3').textContent=T.n;box.querySelector('.meta').textContent=meta;box.querySelector('p').textContent=T.d;
   if(T.f&&T.f>+phase.value){phase.value=T.f;applyVis()}
@@ -1478,7 +1531,7 @@ document.getElementById('bom').addEventListener('click',e=>{const tr=e.target.cl
 /* ---------- bediening ---------- */
 phase.addEventListener('input',applyVis);
 [0,1].forEach(k=>document.getElementById('vS'+k).addEventListener('input',e=>ventDoel(k,1-e.target.value/100)));
-{const b=(id,f)=>document.getElementById(id).onclick=f;[0,1,2,3].forEach(k=>b('dK'+k,()=>deurDoel(k,DEUR[k].d>.5?0:1)));b('vOp',()=>{VENT.zij.forEach(q=>q.d=0);ventUI()});b('vNeer',()=>{VENT.zij.forEach(q=>q.d=1);ventUI()});b('vStop',()=>{VENT.zij.forEach(q=>q.d=q.p);ventUI()})}
+{const b=(id,f)=>document.getElementById(id).onclick=f;[0,1].forEach(k=>{const s=document.getElementById('gK'+k);s.innerHTML=Object.keys(GEWAS).map(t=>`<option value="${t}">${GEWAS[t].n}</option>`).join('');s.value=TEELT[k];s.onchange=()=>{TEELT[k]=s.value;if(s.value!=='leeg')document.getElementById('tGewas').checked=true;build()}});document.getElementById('tGewas').onchange=gewasVis;[0,1,2,3].forEach(k=>b('dK'+k,()=>deurDoel(k,DEUR[k].d>.5?0:1)));b('vOp',()=>{VENT.zij.forEach(q=>q.d=0);ventUI()});b('vNeer',()=>{VENT.zij.forEach(q=>q.d=1);ventUI()});b('vStop',()=>{VENT.zij.forEach(q=>q.d=q.p);ventUI()})}
 document.getElementById('phPrev').onclick=()=>{phase.value=Math.max(1,+phase.value-1);applyVis()};
 document.getElementById('phNext').onclick=()=>{phase.value=Math.min(5,+phase.value+1);applyVis()};
 [tMaten,tMens,tOmg,tGeb,tVeg,tInt,tAgro,tGw].forEach(t=>t.addEventListener('change',applyVis));
@@ -1490,7 +1543,7 @@ let fly=null;
 const W2=v=>v.applyMatrix4(twin.matrixWorld);
 function objView(t,kant,d=24){const g=geb.children.find(c=>c.userData.g&&c.userData.g.t===t),p=g.position,r=g.rotation.y,fx=Math.sin(r)*kant,fz=Math.cos(r)*kant,rx=Math.cos(r),rz=-Math.sin(r);
   return [V(p.x+fx*d+rx*d*.45,d*.4,p.z+fz*d+rz*d*.45),V(p.x,2.5,p.z)]}
-const VIEWS={deurenA:()=>{if(+phase.value<5){phase.value=5;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(2,2.6,-P.L/2-(innerWidth>900?13:20))),twin.localToWorld(V(innerWidth>900?-2:0,1.6,-P.L/2))]},deuren:()=>{if(+phase.value<5){phase.value=5;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(-2,2.3,P.L/2+(innerWidth>900?15:24))),twin.localToWorld(V(innerWidth>900?2:0,1.6,P.L/2))]},vent:()=>{if(+phase.value<4){phase.value=4;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(P.w-6.2,1.75,8.2)),twin.localToWorld(V(P.w,1.05,innerWidth>900?3.6:1))]},wadi:()=>{const {x,z}=wadiPt.m;return [V(x+9,dY(x,z)+6.5,z+9),V(x,dY(x,z)-.7,z)]},trekker:()=>{document.getElementById('tTrek').checked=true;setTimeout(()=>volgTrekker=true,1300);const p=trekker.g.position;return [V(p.x+12,p.y+6,p.z+12),V(p.x,p.y+1,p.z)]},grondwater:()=>{tGw.checked=true;applyVis();const s=FOTO.pxm,x=(2300-FOTO.cx)/s,z=(700-FOTO.cy)/s;return [V(x-150,95,z+210),V(x+10,-3,z-20)]},overzicht:()=>[W2(V(P.w*3.2,24,P.L*1.05)),W2(V(0,2,0))],binnen:()=>[W2(V(-P.w/2,1.7,P.L/2-1.5)),W2(V(-P.w/2,2.3,-P.L/2))],gevel:()=>[W2(V(0,3.2,P.L/2+P.w*2.6)),W2(V(0,2.6,0))],boven:()=>[V(.01,P.L*2.4,.01),V(0,0,0)],boomgaard:()=>{const s=FOTO.pxm,cx=(1860-FOTO.cx)/s,cz=(1494-FOTO.cy)/s;return [V(cx+14,22,cz+30),V(cx,2,cz)]},landschap:()=>[V(-180,520,620),V(190,0,110)],woonhuis:()=>objView('woonhuis',1),schuur:()=>objView('schuur',-1),kipcaravan:()=>objView('kipcaravan',1,14),
+const VIEWS={gewas:()=>{if(+phase.value<4){phase.value=5;applyVis()}twin.updateMatrixWorld(true);const s=TEELT[1]==='leeg'&&TEELT[0]!=='leeg'?-1:1;return [twin.localToWorld(V(s*half(),1.75,P.L/2-.6)),twin.localToWorld(V(s*half(),1.15,P.L/2-9))]},deurenA:()=>{if(+phase.value<5){phase.value=5;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(2,2.6,-P.L/2-(innerWidth>900?13:20))),twin.localToWorld(V(innerWidth>900?-2:0,1.6,-P.L/2))]},deuren:()=>{if(+phase.value<5){phase.value=5;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(-2,2.3,P.L/2+(innerWidth>900?15:24))),twin.localToWorld(V(innerWidth>900?2:0,1.6,P.L/2))]},vent:()=>{if(+phase.value<4){phase.value=4;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(P.w-6.2,1.75,8.2)),twin.localToWorld(V(P.w,1.05,innerWidth>900?3.6:1))]},wadi:()=>{const {x,z}=wadiPt.m;return [V(x+9,dY(x,z)+6.5,z+9),V(x,dY(x,z)-.7,z)]},trekker:()=>{document.getElementById('tTrek').checked=true;setTimeout(()=>volgTrekker=true,1300);const p=trekker.g.position;return [V(p.x+12,p.y+6,p.z+12),V(p.x,p.y+1,p.z)]},grondwater:()=>{tGw.checked=true;applyVis();const s=FOTO.pxm,x=(2300-FOTO.cx)/s,z=(700-FOTO.cy)/s;return [V(x-150,95,z+210),V(x+10,-3,z-20)]},overzicht:()=>[W2(V(P.w*3.2,24,P.L*1.05)),W2(V(0,2,0))],binnen:()=>[W2(V(-P.w/2,1.7,P.L/2-1.5)),W2(V(-P.w/2,2.3,-P.L/2))],gevel:()=>[W2(V(0,3.2,P.L/2+P.w*2.6)),W2(V(0,2.6,0))],boven:()=>[V(.01,P.L*2.4,.01),V(0,0,0)],boomgaard:()=>{const s=FOTO.pxm,cx=(1860-FOTO.cx)/s,cz=(1494-FOTO.cy)/s;return [V(cx+14,22,cz+30),V(cx,2,cz)]},landschap:()=>[V(-180,520,620),V(190,0,110)],woonhuis:()=>objView('woonhuis',1),schuur:()=>objView('schuur',-1),kipcaravan:()=>objView('kipcaravan',1,14),
   eiken:()=>{const s=FOTO.pxm,x=(2475-FOTO.cx)/s,z=(1454-FOTO.cy)/s;return [V(x+45,14,z-35),V(x,9,z)]},agro:()=>{const s=FOTO.pxm,x=(AGRO.ctr[0]-FOTO.cx)/s,z=(AGRO.ctr[1]-FOTO.cy)/s;return [V(x-70,120,z-170),V(x,0,z)]},erfbepl:()=>{const b=bas.position;return [V(b.x+55,60,b.z+70),V(b.x+12,0,b.z-8)]},erf:()=>[V(-150,175,-70),V(-15,0,90)],uil:()=>{if(tInt.checked){tInt.checked=false;applyVis()}barnGrp.updateMatrixWorld(true);return [barnGrp.localToWorld(V(2.5,7,-31)),barnGrp.localToWorld(V(0,6.6,-17))]},voorkant:()=>{const b=barnGrp.position,r=barnGrp.rotation.y,fx=Math.sin(r),fz=Math.cos(r);return [V(b.x+fx*42-fz*16,6,b.z+fz*42+fx*16),V(b.x+fx*14,4,b.z+fz*14)]},boerderij:()=>{tInt.checked=true;applyVis();const b=barnGrp.position,r=barnGrp.rotation.y;return [V(b.x+Math.sin(r)*30-Math.cos(r)*12,26,b.z+Math.cos(r)*30+Math.sin(r)*12),V(b.x+Math.sin(r)*6,0,b.z+Math.cos(r)*6)]},bassin:()=>{const b=bas.position;return [V(b.x+27,14,b.z+30),V(b.x,-1,b.z)]}};
 controls.addEventListener('start',()=>volgTrekker=false);
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>tkZet(false)));
