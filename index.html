@@ -31,6 +31,15 @@ main{flex:1;display:flex;min-height:0}
 .lbl{position:absolute;transform:translate(-50%,-50%);background:rgba(101,5,0,.92);color:#fff;font:600 13px Barlow,sans-serif;padding:2px 8px;border-radius:3px;white-space:nowrap;pointer-events:none}
 .hint{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.88);color:#333;font-size:13px;padding:6px 10px;border-radius:4px;pointer-events:none}
 #legPop{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:none;width:min(760px,94%);background:#fff;border-top:4px solid #650500;border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.35);padding:10px 12px 8px;z-index:6;max-height:calc(100% - 32px);overflow:auto}
+#vidPop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(820px,94%,calc((100vh - 150px)*1.78));background:#fff;border-top:4px solid #650500;border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.4);padding:10px 12px;z-index:30}
+#vidPop b{display:block;color:#650500;font-size:16px;margin:2px 44px 10px 2px}
+#vidX{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:transparent;font-size:24px;line-height:1;color:#650500;cursor:pointer}
+#vidVak{aspect-ratio:16/9;background:#1a1a1a;border-radius:3px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#vidVak iframe{width:100%;height:100%;border:0;display:block}
+#vidVak div{color:#fff;text-align:center;padding:16px;font-size:16px;line-height:1.45}
+#vidVak a{display:inline-block;margin-top:12px;background:#fff;color:#650500;font-weight:700;padding:11px 18px;border-radius:4px;text-decoration:none}
+#vidPop p{margin:8px 2px 0;font-size:14px;color:#444}#vidPop p a{color:#650500}
+.tekent #vidPop{display:none!important}
 #legPop b{display:block;color:#650500;font-size:15px;margin:0 36px 6px 2px}
 #legPop img{display:block;width:100%;height:auto;border-radius:3px}
 #legPop button{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;background:transparent;font-size:22px;line-height:1;color:#650500;cursor:pointer}
@@ -169,6 +178,7 @@ aside#paneel{width:420px}
   <div id="stage">
     <div id="kompas" aria-label="Kompas"><div class="naald"><span>N</span></div><div class="kzon"></div></div>
     <div class="hint">Slepen = draaien · scrollen/knijpen = zoomen · klik op een gebouw, boom of kas</div>
+    <div id="vidPop" role="dialog" aria-modal="false" aria-label="Filmpje van de torenvalken"><button id="vidX" aria-label="Sluiten">×</button><b>Torenvalken in het uilennest</b><div id="vidVak"></div><p>Achterkant boerderij, net onder de nok. <a href="https://www.youtube.com/watch?v=JZuMretJN9E" target="_blank" rel="noopener">Open op YouTube</a></p></div>
     <div id="legPop" role="dialog" aria-label="Legcurve kippen"><button aria-label="Sluiten">×</button><b>Kipcaravan · eierproductie vs. Lohmann-curve</b><img src="legcurve.jpg" alt="Werkelijk legpercentage (22 juni – 24 okt) tegenover de Lohmann-norm, week 18–40"></div>
     <div id="kaart" role="dialog" aria-live="polite"><button aria-label="Sluiten">×</button><span class="k-nr"></span><b class="k-soort"></b><div class="k-ras"></div><div class="k-not"></div></div>
     <div id="err">De 3D-weergave kon niet laden. Probeer de pagina te verversen of een andere browser.</div>
@@ -210,6 +220,7 @@ aside#paneel{width:420px}
         <button data-v="overzicht" data-open="kasDet" data-s="boog">Tunnelkassen</button>
         <button data-v="voorkant" data-s="boerderij">Boerderij</button>
         <button data-v="boerderij" data-s="gemeenschappelijk">Interieur boerderij</button>
+        <button data-v="uil">Torenvalkennest</button>
         <button data-v="woonhuis" data-s="woonhuis">Woonhuis</button>
         <button data-v="schuur" data-s="schuur">Twickelschuur</button>
         <button data-v="kipcaravan" data-s="kipcaravan">Kipcaravan</button>
@@ -415,6 +426,7 @@ const TYPES={
   dakfolie:{n:'Witte dakfolie',f:5,d:'Witte folie over beide tunnels, van de zijgevels tot in de goot in het midden. Laat verstrooid licht door.'},
   folie:{n:'Folie',f:5,d:'Lichtdoorlatende folie.'},
   mens:{n:'Mens ter vergelijking',f:0,d:'Figuur van 1,80 m om de schaal te voelen.'},
+  uilennest:{n:'Uilennest · torenvalken',f:0,meta:'achterkant boerderij, net onder de nok',d:'Uilennest waar dit jaar torenvalken in zaten. Klik erop voor het filmpje.'},
   boerderij:{n:'Boerderij',f:0,meta:'33,7 × 13,3 m (plattegrond) · nok ± 9,4 m, dak met knik (geschat)',d:'Bakstenen boerderij met steil pannendak, zwart beschoten topgevel met witte windveren en een rij stalraampjes in de zijgevels. In de voorgevel de deeldeur met boog, een boograam en een zijdeur. Zet "Interieur boerderij" aan om binnen te kijken.'},
   deel:{n:'Deel / stal',f:0,meta:'open ruimte met 10 staanders',d:'Het open deel van de boerderij met twee rijen staanders en de trap naar de verdieping.'},
   koelcel:{n:'Koelcellen',f:0,meta:'koelcel 1 en 2 · 30 kisten',d:'Twee geïsoleerde koelcellen voor de oogst, met kisten/pallets zoals op de plattegrond.'},
@@ -572,6 +584,15 @@ function buildBarn(g){
    [-1,1].forEach(sd=>{const l=blok(.78,1.72,.05,0xb8874f,-.55+sd*1.17,4.55,-F-.07);grp.add(l);[4.0,5.1].forEach(y=>grp.add(blok(.78,.06,.02,0x9a6e3e,-.55+sd*1.17,y,-F-.1)))});
    const pijp=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.3,10),flatM(0xcfd3d6));pijp.rotation.x=Math.PI/2;pijp.position.set(-.1,5.75,-F-.15);grp.add(pijp);
    grp.add(blok(.78,1.9,.05,0x26282a,5.6,.95,Z-.02));grp.add(blok(1.0,1.8,.05,0x26282a,-5.85,.9,Z-.02))}
+  // uilennest net onder de nok, dit jaar bewoond door torenvalken; klik = filmpje
+  {const u=new THREE.Group(),K=(w,h,d,c,x,y,z)=>{const m=blok(w,h,d,c,x,y,z);u.add(m);return m};u.position.set(0,Rg-1.45,-F-.04);
+   const gat=new THREE.Mesh(new THREE.CircleGeometry(.24,24),new THREE.MeshBasicMaterial({color:0x050505}));gat.rotation.y=Math.PI;gat.position.z=-.075;u.add(gat);
+   const rand=new THREE.Mesh(new THREE.TorusGeometry(.26,.035,8,28),flatM(0xcaa57a));rand.position.z=-.08;u.add(rand);K(.86,.8,.06,0x6b5136,0,0,-.03);K(.8,.05,.3,0xcaa57a,0,-.34,-.2);
+   // torenvalk op de aanvliegplank
+   const E=(rx,ry,rz,c,x,y,z,k=0)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),flatM(c));m.scale.set(rx,ry,rz);m.position.set(x,y,z);m.rotation.z=k;u.add(m)};
+   E(.075,.14,.08,0xb5683a,.22,-.18,-.24);E(.055,.11,.05,0xe2c39a,.22,-.19,-.285);E(.06,.06,.06,0x7f8c97,.22,-.02,-.25);E(.014,.02,.03,0xe8b92e,.22,-.035,-.315);K(.06,.2,.02,0x5a6570,.22,-.36,-.17);
+   const vlk=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.5,.5),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));vlk.position.z=-.1;u.add(vlk);
+   u.traverse(c=>{if(c.isMesh)c.userData.type='uilennest'});roof.add(u)}
   // beide lange zijgevels: 22 stalramen met segmentboog, 3×2 ruitjes, witte kozijnen (naar foto)
   {const n=22,w=.74,hh=.64,b0=1.12,eind=1.0,st=(L-2*eind-w)/(n-1);
    for(let i=0;i<n;i++){const z=-L/2+eind+w/2+i*st,r=stalraam(w,hh);op(grp,'x',1,hw,z,b0,r);op(grp,'x',-1,-hw,z,b0,stalraam(w,hh))}
@@ -1098,6 +1119,14 @@ const ERF={"vak":{"A":{"poly":[[[1717.7,1434.9],[1717.9,1455.0],[1749.3,1463.6]]
 const erfG=new THREE.Group();scene.add(erfG);const zichtG=new THREE.Group();scene.add(zichtG);
 const VAKINFO={A:['Vak A · stroken tussen compostopslag',0x5e4a32],B:['Vak B · bosrandbeplanting',0x5f7a40],C:['Vak C · smalle plantstrook',0x617c42],D:['Vak D · plantstrook N-zijde bassin',0x617c42],
   E:['Vak E · verlengde bosbeplanting',0x56703c],F:['Vak F · schuine plantstrook',0x617c42],G:['Vak G · druiven',0x7a6a4a]};
+/* filmpje torenvalken: ingebed op de website; binnen Claude zijn vensters van andere sites geblokkeerd, daar komt een knop */
+const VID='JZuMretJN9E',inClaude=()=>!!window.claude||/claude/i.test(location.hostname);
+function vidOpen(){const v=document.getElementById('vidVak');v.textContent='';document.getElementById('legPop').style.display='none';
+  if(inClaude()){const d=document.createElement('div');d.textContent='Binnen Claude kan YouTube niet in dit venster afspelen. Op de website wel.';const br=document.createElement('br'),a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+VID;a.target='_blank';a.rel='noopener';a.textContent='▶ Bekijk het filmpje op YouTube';d.append(br,a);v.append(d)}
+  else{const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+VID+'?autoplay=1&rel=0&playsinline=1';f.title='Torenvalken in het uilennest';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';v.append(f)}
+  document.getElementById('vidPop').style.display='block';document.getElementById('vidX').focus({preventScroll:true})}
+function vidDicht(){document.getElementById('vidPop').style.display='none';document.getElementById('vidVak').textContent=''}
+document.getElementById('vidX').onclick=e=>{e.stopPropagation();vidDicht()};addEventListener('keydown',e=>{if(e.key==='Escape')vidDicht()});
 document.querySelector('#legPop button').onclick=e=>{e.stopPropagation();document.getElementById('legPop').style.display='none'};
 function placeErf(){
   [erfG,zichtG].forEach(G=>G.children.slice().forEach(o=>{G.remove(o);o.traverse(c=>{const i=gebPicks.indexOf(c);if(i>=0)gebPicks.splice(i,1)})}));
@@ -1428,6 +1457,7 @@ renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clie
   const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
   const vis=[...picks,...gebPicks].filter(m=>{let o=m;while(o){if(!o.visible)return false;o=o.parent}return true});
   const hits=ray.intersectObjects(vis,false);const h=hits.find(x=>x.object.userData.type!=='folie')||hits[0];
+  if(h&&h.object.userData.type==='uilennest'){select(null);vidOpen();return}
   {const lp=document.getElementById('legPop'),open=lp.style.display==='block';lp.style.display=(h&&h.object.userData.type==='kipcaravan'&&!open)?'block':'none'}
   if(h&&h.object.userData.type==='fruitboom'&&h.instanceId!=null){const i=h.object.userData.kind==='c'?Math.floor(h.instanceId/2):h.instanceId,f=VEG.f[i];
     if(f&&f[2]===1){const b=OUDEBOMEN.find(o=>o.px===f[0]&&o.py===f[1]);if(b){selectBoom(b);return}}}
@@ -1462,7 +1492,7 @@ const W2=v=>v.applyMatrix4(twin.matrixWorld);
 function objView(t,kant,d=24){const g=geb.children.find(c=>c.userData.g&&c.userData.g.t===t),p=g.position,r=g.rotation.y,fx=Math.sin(r)*kant,fz=Math.cos(r)*kant,rx=Math.cos(r),rz=-Math.sin(r);
   return [V(p.x+fx*d+rx*d*.45,d*.4,p.z+fz*d+rz*d*.45),V(p.x,2.5,p.z)]}
 const VIEWS={deurenA:()=>{if(+phase.value<5){phase.value=5;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(2,2.6,-P.L/2-(innerWidth>900?13:20))),twin.localToWorld(V(innerWidth>900?-2:0,1.6,-P.L/2))]},deuren:()=>{if(+phase.value<5){phase.value=5;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(-2,2.3,P.L/2+(innerWidth>900?15:24))),twin.localToWorld(V(innerWidth>900?2:0,1.6,P.L/2))]},vent:()=>{if(+phase.value<4){phase.value=4;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(P.w-6.2,1.75,8.2)),twin.localToWorld(V(P.w,1.05,innerWidth>900?3.6:1))]},wadi:()=>{const {x,z}=wadiPt.m;return [V(x+9,dY(x,z)+6.5,z+9),V(x,dY(x,z)-.7,z)]},trekker:()=>{document.getElementById('tTrek').checked=true;setTimeout(()=>volgTrekker=true,1300);const p=trekker.g.position;return [V(p.x+12,p.y+6,p.z+12),V(p.x,p.y+1,p.z)]},grondwater:()=>{tGw.checked=true;applyVis();const s=FOTO.pxm,x=(2300-FOTO.cx)/s,z=(700-FOTO.cy)/s;return [V(x-150,95,z+210),V(x+10,-3,z-20)]},overzicht:()=>[W2(V(P.w*3.2,24,P.L*1.05)),W2(V(0,2,0))],binnen:()=>[W2(V(-P.w/2,1.7,P.L/2-1.5)),W2(V(-P.w/2,2.3,-P.L/2))],gevel:()=>[W2(V(0,3.2,P.L/2+P.w*2.6)),W2(V(0,2.6,0))],boven:()=>[V(.01,P.L*2.4,.01),V(0,0,0)],boomgaard:()=>{const s=FOTO.pxm,cx=(1860-FOTO.cx)/s,cz=(1494-FOTO.cy)/s;return [V(cx+14,22,cz+30),V(cx,2,cz)]},landschap:()=>[V(-180,520,620),V(190,0,110)],woonhuis:()=>objView('woonhuis',1),schuur:()=>objView('schuur',-1),kipcaravan:()=>objView('kipcaravan',1,14),
-  eiken:()=>{const s=FOTO.pxm,x=(2475-FOTO.cx)/s,z=(1454-FOTO.cy)/s;return [V(x+45,14,z-35),V(x,9,z)]},agro:()=>{const s=FOTO.pxm,x=(AGRO.ctr[0]-FOTO.cx)/s,z=(AGRO.ctr[1]-FOTO.cy)/s;return [V(x-70,120,z-170),V(x,0,z)]},erfbepl:()=>{const b=bas.position;return [V(b.x+55,60,b.z+70),V(b.x+12,0,b.z-8)]},erf:()=>[V(-150,175,-70),V(-15,0,90)],voorkant:()=>{const b=barnGrp.position,r=barnGrp.rotation.y,fx=Math.sin(r),fz=Math.cos(r);return [V(b.x+fx*42-fz*16,6,b.z+fz*42+fx*16),V(b.x+fx*14,4,b.z+fz*14)]},boerderij:()=>{tInt.checked=true;applyVis();const b=barnGrp.position,r=barnGrp.rotation.y;return [V(b.x+Math.sin(r)*30-Math.cos(r)*12,26,b.z+Math.cos(r)*30+Math.sin(r)*12),V(b.x+Math.sin(r)*6,0,b.z+Math.cos(r)*6)]},bassin:()=>{const b=bas.position;return [V(b.x+27,14,b.z+30),V(b.x,-1,b.z)]}};
+  eiken:()=>{const s=FOTO.pxm,x=(2475-FOTO.cx)/s,z=(1454-FOTO.cy)/s;return [V(x+45,14,z-35),V(x,9,z)]},agro:()=>{const s=FOTO.pxm,x=(AGRO.ctr[0]-FOTO.cx)/s,z=(AGRO.ctr[1]-FOTO.cy)/s;return [V(x-70,120,z-170),V(x,0,z)]},erfbepl:()=>{const b=bas.position;return [V(b.x+55,60,b.z+70),V(b.x+12,0,b.z-8)]},erf:()=>[V(-150,175,-70),V(-15,0,90)],uil:()=>{if(tInt.checked){tInt.checked=false;applyVis()}barnGrp.updateMatrixWorld(true);return [barnGrp.localToWorld(V(2.5,7,-31)),barnGrp.localToWorld(V(0,6.6,-17))]},voorkant:()=>{const b=barnGrp.position,r=barnGrp.rotation.y,fx=Math.sin(r),fz=Math.cos(r);return [V(b.x+fx*42-fz*16,6,b.z+fz*42+fx*16),V(b.x+fx*14,4,b.z+fz*14)]},boerderij:()=>{tInt.checked=true;applyVis();const b=barnGrp.position,r=barnGrp.rotation.y;return [V(b.x+Math.sin(r)*30-Math.cos(r)*12,26,b.z+Math.cos(r)*30+Math.sin(r)*12),V(b.x+Math.sin(r)*6,0,b.z+Math.cos(r)*6)]},bassin:()=>{const b=bas.position;return [V(b.x+27,14,b.z+30),V(b.x,-1,b.z)]}};
 controls.addEventListener('start',()=>volgTrekker=false);
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>tkZet(false)));
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{volgTrekker=false}));
