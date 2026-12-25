@@ -746,23 +746,34 @@ const VEG={"t":[[1136,2208,6.5],[1176,2134,6.5],[1060,2244,6.5],[1173,2050,6.5],
 VEG.t=VEG.t.concat(LANDVEG.t);
 const veg=new THREE.Group();scene.add(veg);
 const crownG=new THREE.IcosahedronGeometry(1,1),trunkG=new THREE.CylinderGeometry(.18,.28,1,7);trunkG.translate(0,.5,0);
-const shrubG=new THREE.IcosahedronGeometry(1,1);
+const shrubG=new THREE.IcosahedronGeometry(1,1),boomG=new THREE.IcosahedronGeometry(1,2); // boomG: fijnere kroon voor de grote bomen
+/* variatie: vast toevalsgetal per plek (k = welke eigenschap), zodat elke boom altijd hetzelfde eigen model houdt */
+const vr=(x,y,k=0)=>{const s=Math.sin(x*12.9898+y*78.233+k*37.719)*43758.5453;return s-Math.floor(s)},tus=(a,b,v)=>a+(b-a)*v;
+// hoogte (h), breedte (b, d) en scheefstand per boom; sterk = hoeveel ze mogen verschillen
+function vari(x,y,sterk=1){const slank=vr(x,y,1)-.5,groot=1+(vr(x,y,2)-.5)*.42*sterk;return{h:groot*(1+slank*.3*sterk),b:groot*(1-slank*.42*sterk)*(1+(vr(x,y,3)-.5)*.2*sterk),d:groot*(1-slank*.42*sterk)*(1+(vr(x,y,4)-.5)*.2*sterk),a:vr(x,y,5)*6.283,kx:(vr(x,y,6)-.5)*.09*sterk,kz:(vr(x,y,7)-.5)*.09*sterk}}
+const tint=(c,x,y,k=0)=>c.offsetHSL((vr(x,y,10+k)-.5)*.05,(vr(x,y,12+k)-.5)*.16,(vr(x,y,14+k)-.5)*.09);
 /* seizoen: blad (0-1), lente- en herfstkleur en bloesem volgen de datum; per boom iets verschillend in tijd en tint */
 const SEIZ={doy:200,u:{uBlad:{value:1},uLente:{value:0},uHerfst:{value:0},uBloei:{value:0}},planten:[],bloemen:[]};
-function seizM(m,fruit){m.side=THREE.DoubleSide;m.onBeforeCompile=s=>{Object.assign(s.uniforms,SEIZ.u);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLP;varying float vBm;').replace('#include <begin_vertex>',`#include <begin_vertex>
-      vLP=position;
+// vorm per boom: bobbelig bladerdek, eivormig tot breed uitlopend, met een vlakkere onderkant
+const KROON=`
       #ifdef USE_INSTANCING
         vec2 bq=floor((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz*.5);
       #else
         vec2 bq=floor((modelMatrix*vec4(0.,0.,0.,1.)).xz*.5);
       #endif
-      vBm=fract(sin(dot(bq,vec2(12.9898,78.233)))*43758.5453);`);
+      float bz=fract(sin(dot(bq,vec2(12.9898,78.233)))*43758.5453);
+      {float b2=fract(bz*17.3),b3=fract(bz*41.7);vec3 p=position,o=vec3(bz,b2,b3)*19.;
+      float n=sin(p.x*3.1+o.x)*sin(p.y*3.4+o.y)*sin(p.z*2.9+o.z)*.23+sin(p.x*5.3+p.y*2.+o.y)*sin(p.z*5.7-p.y*3.+o.x)*.13;
+      transformed=p*(1.+n);transformed.xz*=1.-(b2-.42)*.62*p.y;transformed.y*=p.y<0.?mix(.62,1.,b3):mix(.9,1.18,b2);
+      transformed.x+=(b3-.5)*.28*p.y;}`;
+const kroonD=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});kroonD.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+KROON)};kroonD.customProgramCacheKey=()=>'kroonD';
+function seizM(m,fruit){m.side=THREE.DoubleSide;m.onBeforeCompile=s=>{Object.assign(s.uniforms,SEIZ.u);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLP;varying float vBm;').replace('#include <begin_vertex>','#include <begin_vertex>'+KROON+'vLP=position;vBm=bz;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
       varying vec3 vLP;varying float vBm;uniform float uBlad,uLente,uHerfst,uBloei;
       float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}`).replace('#include <color_fragment>',`#include <color_fragment>
       {float L=dot(diffuseColor.rgb,vec3(.3,.59,.11)),bl=clamp(uBlad*1.45-vBm*.45,0.,1.),v=h3(floor(vLP*vec3(15.,13.,15.))+vBm*9.);
-      vec3 zomer=mix(diffuseColor.rgb,vec3(.74,1.16,.52)*L,.8),lente=vec3(.98,1.32,.42)*L*1.12;
+      float t1=fract(vBm*9.1),t2=fract(vBm*23.7);vec3 zomer=mix(diffuseColor.rgb,mix(vec3(.58,1.14,.56),vec3(.98,1.18,.42),t1)*L*mix(.82,1.2,t2),.8)*(.93+.14*v),lente=vec3(.98,1.32,.42)*L*1.12;
       vec3 herfst=vBm<.4?vec3(.56,.35,.16):vBm<.75?vec3(.66,.53,.19):vec3(.52,.30,.15);herfst*=.66+.8*L+.24*v;
       vec3 k=mix(mix(zomer,lente,uLente),herfst,clamp(uHerfst*1.6-vBm*.6-(1.-v)*.15,0.,1.));
       ${fruit?'float bo=uBloei*step(v,.6*uBloei+.02);k=mix(k,vec3(.97,.90,.92),bo);bl=max(bl,uBloei*.8);':''}
@@ -775,8 +786,8 @@ const takM=new THREE.MeshStandardMaterial({color:0x54463a,roughness:1}),takG=(()
   const V=(a,e,r)=>new THREE.Vector3(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r),voet=new THREE.Vector3(0,-1.1,0),hart=new THREE.Vector3(.03,.1,-.02);tak(voet,hart,.075,.04);tak(hart,new THREE.Vector3(-.05,.93,.06),.04,.008);
   for(let i=0;i<6;i++){const a=i*1.047+rn()*.5,e=-.15+rn()*.9,st=new THREE.Vector3().lerpVectors(voet,hart,.3+.11*i),k=V(a,e,.56);tak(st,k,.042,.022);for(let j=0;j<4;j++)tak(k.clone().lerp(st,rn()*.45),V(a+(rn()-.5)*1.5,Math.min(1.4,e+(rn()-.25)*.95),.88+rn()*.12),.016,.004)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e6);return g})();
-function voegTakken(){[veg,agroG,erfG,extraG].forEach(G=>G.traverse(o=>{if(!o.isMesh||(o.geometry!==crownG&&o.geometry!==shrubG)||o.userData.tak)return;let t;if(o.isInstancedMesh){t=new THREE.InstancedMesh(takG,takM,o.count);t.instanceMatrix=o.instanceMatrix}else t=new THREE.Mesh(takG,takM);
-    t.userData.geenTerrein=1;t.raycast=()=>{};t.castShadow=true;o.userData.tak=t}));
+function voegTakken(){[veg,agroG,erfG,extraG].forEach(G=>G.traverse(o=>{if(!o.isMesh||(o.geometry!==crownG&&o.geometry!==shrubG&&o.geometry!==boomG)||o.userData.tak)return;let t;if(o.isInstancedMesh){t=new THREE.InstancedMesh(takG,takM,o.count);t.instanceMatrix=o.instanceMatrix}else t=new THREE.Mesh(takG,takM);
+    t.userData.geenTerrein=1;t.raycast=()=>{};t.castShadow=true;o.userData.tak=t;o.customDepthMaterial=kroonD}));
   [veg,agroG,erfG,extraG].forEach(G=>{const L=[];G.traverse(o=>{if(o.userData.tak)L.push(o)});L.forEach(o=>{if(!o.userData.tak.parent)o.add(o.userData.tak);o.castShadow=SEIZ.u.uBlad.value>.3;o.userData.tak.visible=SEIZ.u.uBlad.value<.97})})}
 const _st=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 function zetSeizoen(d){SEIZ.doy=d;const u=SEIZ.u;u.uBlad.value=_st(94,132,d)*(1-_st(296,344,d));u.uLente.value=1-_st(125,168,d);u.uHerfst.value=_st(264,302,d);u.uBloei.value=_st(98,108,d)*(1-_st(120,132,d));
@@ -789,27 +800,27 @@ let vegMeshes=[];
 function placeVeg(){
   vegMeshes.forEach(m=>{veg.remove(m);const i=gebPicks.indexOf(m);if(i>=0)gebPicks.splice(i,1)});vegMeshes=[];
   const s=FOTO.pxm,O=new THREE.Object3D(),c=new THREE.Color();
-  const nC=VEG.t.length*2,crowns=new THREE.InstancedMesh(crownG,crownM,nC),trunks=new THREE.InstancedMesh(trunkG,trunkM,VEG.t.length);
-  VEG.t.forEach(([px,py,r0],i)=>{const eik=isEik(px,py,r0),r=eik?Math.max(r0,5.5):r0,x=(px-FOTO.cx)/s,z=(py-FOTO.cy)/s,h=eik?23:Math.min(18,Math.max(6,r*2.6)),rnd=((px*7+py*13)%100)/100;
-    const tc=eik?EC:TC;
-    O.position.set(x,0,z);O.rotation.set(0,rnd*6,0);O.scale.set(eik?2.2:1,h*(eik?.62:.5),eik?2.2:1);O.updateMatrix();trunks.setMatrixAt(i,O.matrix);
-    O.position.set(x,h-r*.95,z);O.scale.set(r,r*(eik?.95:.85),r);O.updateMatrix();crowns.setMatrixAt(2*i,O.matrix);crowns.setColorAt(2*i,c.setHex(tc[i%tc.length]));
-    O.position.set(x+r*.35*(rnd-.5),h-r*(eik?1.75:1.45),z+r*.3*(.5-rnd));O.scale.set(r*.8,r*.6,r*.8);O.updateMatrix();crowns.setMatrixAt(2*i+1,O.matrix);crowns.setColorAt(2*i+1,c.setHex(tc[(i+2)%tc.length]))});
+  const nC=VEG.t.length*2,crowns=new THREE.InstancedMesh(boomG,crownM,nC),trunks=new THREE.InstancedMesh(trunkG,trunkM,VEG.t.length);
+  VEG.t.forEach(([px,py,r0],i)=>{const eik=isEik(px,py,r0),r=eik?Math.max(r0,5.5):r0,x=(px-FOTO.cx)/s,z=(py-FOTO.cy)/s,q=vari(px,py,eik?.6:1),h=(eik?23:Math.min(18,Math.max(6,r*2.6)))*q.h,rb=r*q.b,rd=r*q.d,rh=r*(eik?.95:.85)*tus(.9,1.25,vr(px,py,8)),d=vr(px,py,9)*6.283,u=r*tus(.18,.55,vr(px,py,16)),l=tus(.62,.95,vr(px,py,17));
+    const tc=eik?EC:TC,th=(eik?2.2:1)*tus(.8,1.3,vr(px,py,18));
+    O.position.set(x,0,z);O.rotation.set(q.kx,q.a,q.kz);O.scale.set(th,Math.max(h*(eik?.62:.5),h-rh*1.5),th);O.updateMatrix();trunks.setMatrixAt(i,O.matrix);
+    O.position.set(x,h-rh*1.05,z);O.scale.set(rb,rh,rd);O.updateMatrix();crowns.setMatrixAt(2*i,O.matrix);crowns.setColorAt(2*i,tint(c.setHex(tc[Math.floor(vr(px,py,19)*tc.length)]),px,py));
+    O.position.set(x+Math.cos(d)*u,h-r*(eik?1.75:tus(1.25,1.6,vr(px,py,20))),z+Math.sin(d)*u);O.rotation.set(0,q.a+2,0);O.scale.set(rb*l,r*tus(.5,.72,vr(px,py,21)),rd*l);O.updateMatrix();crowns.setMatrixAt(2*i+1,O.matrix);crowns.setColorAt(2*i+1,tint(c.setHex(tc[Math.floor(vr(px,py,22)*tc.length)]),px,py,1))});
   const shrubs=new THREE.InstancedMesh(shrubG,shrubM,VEG.s.length);
-  VEG.s.forEach(([px,py],i)=>{const rnd=((px*31+py*17)%100)/100;O.position.set((px-FOTO.cx)/s,.72,(py-FOTO.cy)/s);O.rotation.set(0,rnd*6,0);O.scale.set(.95+.2*rnd,.78,.95+.2*(1-rnd));O.updateMatrix();
-    shrubs.setMatrixAt(i,O.matrix);shrubs.setColorAt(i,c.setHex(SC[i%SC.length]))});
+  VEG.s.forEach(([px,py],i)=>{const rnd=((px*31+py*17)%100)/100;O.position.set((px-FOTO.cx)/s,.72,(py-FOTO.cy)/s);O.rotation.set(0,rnd*6,0);const q=vari(px,py,1.2);O.position.y=.72*q.h;O.scale.set(1.05*q.b,.8*q.h,1.05*q.d);O.updateMatrix();
+    shrubs.setMatrixAt(i,O.matrix);shrubs.setColorAt(i,tint(c.setHex(SC[Math.floor(vr(px,py,19)*SC.length)]),px,py))});
   // boomgaard: oude (groot) en jonge (± 2,5 m) fruitbomen
   const FC=[0x5f7d3e,0x6f8c45,0x55703a],fc=new THREE.InstancedMesh(crownG,fruitM,VEG.f.length*2),ft=new THREE.InstancedMesh(trunkG,trunkM,VEG.f.length);
   VEG.f.forEach(([px,py,oud],i)=>{const x=(px-FOTO.cx)/s,z=(py-FOTO.cy)/s,rnd=((px*7+py*3)%100)/100;
-    const h=oud?7.5:2.5,r=oud?3.4:.75,st=oud?1.8:1.1;
-    O.rotation.set(0,rnd*6,0);O.position.set(x,0,z);O.scale.set(oud?1.5:.5,st,oud?1.5:.5);O.updateMatrix();ft.setMatrixAt(i,O.matrix);
+    const q=vari(px,py,oud?.6:.9),h=(oud?7.5:2.5)*q.h,r=(oud?3.4:.75)*(q.b+q.d)/2,st=Math.max(oud?1.8:1.1,h-r*1.7);
+    O.rotation.set(q.kx,rnd*6,q.kz);O.position.set(x,0,z);O.scale.set(oud?1.5:.5,st,oud?1.5:.5);O.updateMatrix();ft.setMatrixAt(i,O.matrix);
     O.position.set(x,h-r*.9,z);O.scale.set(r,r*.8,r);O.updateMatrix();fc.setMatrixAt(2*i,O.matrix);fc.setColorAt(2*i,c.setHex(FC[i%3]));
-    O.position.set(x+r*.3*(rnd-.5),h-r*1.3,z);O.scale.set(r*.85,r*.6,r*.85);O.updateMatrix();fc.setMatrixAt(2*i+1,O.matrix);fc.setColorAt(2*i+1,c.setHex(FC[(i+1)%3]))});
+    O.position.set(x+r*.7*(rnd-.5),h-r*1.3,z+r*.6*(vr(px,py,9)-.5));O.scale.set(r*.85,r*.6,r*.85);O.updateMatrix();fc.setMatrixAt(2*i+1,O.matrix);fc.setColorAt(2*i+1,c.setHex(FC[(i+1)%3]))});
   fc.userData.split=true;
   // nieuwe aanplant in de groene vlakken van het landschapsplan (± 2,5 m)
   const ac=new THREE.InstancedMesh(crownG,crownM,LANDVEG.j.length),at=new THREE.InstancedMesh(trunkG,trunkM,LANDVEG.j.length);
-  LANDVEG.j.forEach(([px,py],i)=>{const x=(px-FOTO.cx)/s,z=(py-FOTO.cy)/s;O.rotation.set(0,i,0);O.position.set(x,0,z);O.scale.set(.45,1.1,.45);O.updateMatrix();at.setMatrixAt(i,O.matrix);
-    O.position.set(x,1.85,z);O.scale.set(.7,.6,.7);O.updateMatrix();ac.setMatrixAt(i,O.matrix);ac.setColorAt(i,c.setHex(FC[i%3]))});
+  LANDVEG.j.forEach(([px,py],i)=>{const x=(px-FOTO.cx)/s,z=(py-FOTO.cy)/s;const q=vari(px,py);O.rotation.set(q.kx,q.a,q.kz);O.position.set(x,0,z);O.scale.set(.45,1.25*q.h,.45);O.updateMatrix();at.setMatrixAt(i,O.matrix);
+    O.position.set(x,1.85*q.h,z);O.scale.set(.7*q.b,.65*q.h,.7*q.d);O.updateMatrix();ac.setMatrixAt(i,O.matrix);ac.setColorAt(i,tint(c.setHex(FC[i%3]),px,py))});
   [[crowns,'boom'],[trunks,'boom'],[shrubs,'struik'],[fc,'fruitboom'],[ft,'fruitboom'],[ac,'aanplant'],[at,'aanplant']].forEach(([m,t])=>{m.castShadow=true;m.receiveShadow=true;m.userData={type:t};if(m.instanceColor)m.instanceColor.needsUpdate=true;veg.add(m);vegMeshes.push(m);gebPicks.push(m)});
   fc.userData.kind='c';ft.userData.kind='t';crowns.userData.kind='c';trunks.userData.kind='t';
 }
@@ -1093,10 +1104,10 @@ function placeErf(){
   const s=FOTO.pxm,W=(px,py)=>[(px-FOTO.cx)/s,(py-FOTO.cy)/s],O=new THREE.Object3D(),col=new THREE.Color();
   const vlak=(poly,kl,type,y)=>{const sh=new THREE.Shape(poly.map(([px,py])=>{const [x,z]=W(px,py);return new THREE.Vector2(x,z)}));const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:kl,roughness:1,side:THREE.DoubleSide}));
     m.rotation.x=Math.PI/2;m.position.y=y;m.receiveShadow=true;m.userData={type};erfG.add(m);gebPicks.push(m);return m};
-  const inst=(lijst,type,fn,kleuren,stam)=>{if(!lijst.length)return;const kr=new THREE.InstancedMesh(crownG,crownM,lijst.length),st=stam?new THREE.InstancedMesh(trunkG,trunkM,lijst.length):null;
-    lijst.forEach((p,i)=>{const [x,z]=W(p[0],p[1]),{h,r,th}=fn(p,i);O.rotation.set(0,i*1.3,0);
-      if(st){O.position.set(x,0,z);O.scale.set(th||.6,h*.55,th||.6);O.updateMatrix();st.setMatrixAt(i,O.matrix)}
-      O.position.set(x,h-r*.85,z);O.scale.set(r,r*.85,r);O.updateMatrix();kr.setMatrixAt(i,O.matrix);kr.setColorAt(i,col.setHex(kleuren[i%kleuren.length]))});
+  const inst=(lijst,type,fn,kleuren,stam)=>{if(!lijst.length)return;const kr=new THREE.InstancedMesh(stam?boomG:crownG,crownM,lijst.length),st=stam?new THREE.InstancedMesh(trunkG,trunkM,lijst.length):null;
+    lijst.forEach((p,i)=>{const [x,z]=W(p[0],p[1]),{h:h0,r,th}=fn(p,i),q=vari(p[0],p[1],/druif|haag|bes|erf_G/.test(type)?.55:1),h=h0*q.h;O.rotation.set(q.kx,q.a,q.kz);
+      if(st){O.position.set(x,0,z);O.scale.set(th||.6,Math.max(h*.55,h-r*1.25),th||.6);O.updateMatrix();st.setMatrixAt(i,O.matrix)}
+      O.position.set(x,h-r*.85*q.h,z);O.scale.set(r*q.b,r*.85*q.h,r*q.d);O.updateMatrix();kr.setMatrixAt(i,O.matrix);kr.setColorAt(i,tint(col.setHex(kleuren[Math.floor(vr(p[0],p[1],19)*kleuren.length)]),p[0],p[1]))});
     [kr,st].forEach(m=>{if(!m)return;m.castShadow=true;m.receiveShadow=true;m.userData={type};if(m.instanceColor)m.instanceColor.needsUpdate=true;erfG.add(m);gebPicks.push(m)})};
   Object.entries(ERF.vak).forEach(([k,v])=>{if(k==='S')return;const [naam,kl]=VAKINFO[k];v.poly.forEach(pl=>vlak(pl,kl,'erf_'+k,.06));
     const pts=v.pts,boom=[],str=[];pts.forEach((q,i)=>((k==='B'&&i%4===0)||(k==='D'&&i%5===0)||(k==='E'&&i%5<3)||(k==='F'&&i%5<2)?boom:str).push(q));
@@ -1363,10 +1374,10 @@ function placeAgro(){
   AGRO.percelen.forEach(pc=>{const [type,str,kl]=AGROTYPE[pc.naam];const mat=str?new THREE.MeshStandardMaterial({map:streepTex(...str),roughness:1,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({color:kl,roughness:1,side:THREE.DoubleSide});
     vlak(pc.poly,mat,type,.05);const [x,z]=W(...pc.c);agroLabels.push([new THREE.Vector3(x,3,z),pc.naam.replace(/ \d$/,'')+' · '+fmt(pc.opp,0)+' m²'])});
   AGRO.singels.forEach(sg=>vlak(sg,new THREE.MeshStandardMaterial({color:0x5b6e3a,roughness:1,side:THREE.DoubleSide}),'agro_singel',.07));
-  const inst=(lijst,type,fn,kleuren,metStam)=>{if(!lijst.length)return;const kr=new THREE.InstancedMesh(crownG,type==='agro_pruim'?fruitM:crownM,lijst.length),st=metStam?new THREE.InstancedMesh(trunkG,trunkM,lijst.length):null;
-    lijst.forEach((p,i)=>{const [x,z]=W(p[0],p[1]),{h,r,th}=fn(p,i);O.rotation.set(0,i*1.7,0);
-      if(st){O.position.set(x,0,z);O.scale.set(th,h*.55,th);O.updateMatrix();st.setMatrixAt(i,O.matrix)}
-      O.position.set(x,h-r*.85,z);O.scale.set(r,r*.85,r);O.updateMatrix();kr.setMatrixAt(i,O.matrix);kr.setColorAt(i,col.setHex(kleuren[i%kleuren.length]))});
+  const inst=(lijst,type,fn,kleuren,metStam)=>{if(!lijst.length)return;const kr=new THREE.InstancedMesh(metStam?boomG:crownG,type==='agro_pruim'?fruitM:crownM,lijst.length),st=metStam?new THREE.InstancedMesh(trunkG,trunkM,lijst.length):null;
+    lijst.forEach((p,i)=>{const [x,z]=W(p[0],p[1]),{h:h0,r,th}=fn(p,i),q=vari(p[0],p[1],/druif|haag|bes|erf_G/.test(type)?.55:1),h=h0*q.h;O.rotation.set(q.kx,q.a,q.kz);
+      if(st){O.position.set(x,0,z);O.scale.set(th,Math.max(h*.55,h-r*1.25),th);O.updateMatrix();st.setMatrixAt(i,O.matrix)}
+      O.position.set(x,h-r*.85*q.h,z);O.scale.set(r*q.b,r*.85*q.h,r*q.d);O.updateMatrix();kr.setMatrixAt(i,O.matrix);kr.setColorAt(i,tint(col.setHex(kleuren[Math.floor(vr(p[0],p[1],19)*kleuren.length)]),p[0],p[1]))});
     [kr,st].forEach(m=>{if(!m)return;m.castShadow=true;m.receiveShadow=true;m.userData={type};if(m.instanceColor)m.instanceColor.needsUpdate=true;agroG.add(m);gebPicks.push(m)})};
   inst(AGRO.noot,'agro_noot',()=>({h:7,r:2.6,th:.8}),[0x5d7a3e,0x66843f],true);
   inst(AGRO.hazel,'agro_hazel',()=>({h:3.4,r:1.5}),[0x6f8f45,0x7a9a4c],false);
@@ -1395,9 +1406,10 @@ const bewaar=()=>{try{localStorage.setItem('oaleesch-bomen',JSON.stringify(extra
 function tekenExtra(){
   extraG.children.slice().forEach(o=>{extraG.remove(o);o.traverse(c=>{const i=gebPicks.indexOf(c);if(i>=0)gebPicks.splice(i,1)})});
   const s=FOTO.pxm;[...VAST.map(v=>({soort:v[0],px:v[1],py:v[2],vast:true})),...extra].forEach((b,idx)=>{const S=SOORTEN[b.soort]||SOORTEN.boom,g=new THREE.Group(),x=(b.px-FOTO.cx)/s,z=(b.py-FOTO.cy)/s;
-    if(b.soort!=='struik'){const t=new THREE.Mesh(trunkG,trunkM);t.scale.set(b.soort==='eik'?2.2:b.soort==='fruit'?.5:1,S.h*(b.soort==='eik'?.62:.5),b.soort==='eik'?2.2:b.soort==='fruit'?.5:1);g.add(t)}
-    const c1=new THREE.Mesh(crownG,bladM(S.c[0],b.soort==='fruit'));c1.position.y=b.soort==='struik'?.72:S.h-S.r*.95;c1.scale.set(S.r,S.r*(b.soort==='struik'?.8:.9),S.r);g.add(c1);
-    if(b.soort!=='struik'){const c2=new THREE.Mesh(crownG,bladM(S.c[1],b.soort==='fruit'));c2.position.set(S.r*.2,S.h-S.r*1.5,-S.r*.15);c2.scale.set(S.r*.8,S.r*.6,S.r*.8);g.add(c2)}
+    const q=vari(b.px,b.py,b.soort==='eik'?.6:1),str=b.soort==='struik',fr=b.soort==='fruit',H=S.h*q.h,k=n=>vr(b.px,b.py,n),geo=str||fr?crownG:boomG,rh=S.r*(str?.8:.9)*tus(.9,1.2,k(8));
+    if(!str){const t=new THREE.Mesh(trunkG,trunkM),w=b.soort==='eik'?2.2:fr?.5:1;t.scale.set(w,Math.max(H*(b.soort==='eik'?.62:.5),H-rh*1.5),w);t.rotation.set(q.kx,q.a,q.kz);g.add(t)}
+    const c1=new THREE.Mesh(geo,bladM(S.c[k(19)>.5?1:0],fr));c1.position.y=str?.72*q.h:H-rh;c1.rotation.y=q.a;c1.scale.set(S.r*q.b,rh*(str?q.h:1),S.r*q.d);g.add(c1);
+    if(!str){const c2=new THREE.Mesh(geo,bladM(S.c[k(22)>.5?1:0],fr)),d=k(9)*6.283,u=S.r*tus(.15,.45,k(16)),l=tus(.65,.92,k(17));c2.position.set(Math.cos(d)*u,H-S.r*1.5,Math.sin(d)*u);c2.scale.set(S.r*q.b*l,S.r*.6,S.r*q.d*l);g.add(c2)}
     g.position.set(x,0,z);g.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true;c.userData={type:'extra',idx:b.vast?-1:extra.indexOf(b),b};gebPicks.push(c)}});extraG.add(g)});
   document.getElementById('bLijst').innerHTML=extra.length?extra.map((b,i)=>`<li><span>${i+1}. ${(SOORTEN[b.soort]||SOORTEN.boom).n}</span><button data-del="${i}" aria-label="Verwijder boom ${i+1}">×</button></li>`).join(''):'<li class="leeg">Nog geen bomen bijgeplaatst.</li>';
   document.getElementById('bAantal').textContent=extra.length}
