@@ -39,7 +39,33 @@ main{flex:1;display:flex;min-height:0}
 #vidVak div{color:#fff;text-align:center;padding:16px;font-size:16px;line-height:1.45}
 #vidVak a{display:inline-block;margin-top:12px;background:#fff;color:#650500;font-weight:700;padding:11px 18px;border-radius:4px;text-decoration:none}
 #vidPop p{margin:8px 2px 0;font-size:14px;color:#444}#vidPop p a{color:#650500}
-.tekent #vidPop{display:none!important}
+.tekent #vidPop,.tekent #wrPop{display:none!important}
+#wrPop{position:absolute;left:12px;top:12px;display:none;width:min(430px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#fff;color:#1d1d1d;border-top:4px solid #650500;border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.4);padding:12px 14px;z-index:30;font-size:14px;line-height:1.4}
+#wrPop h3{margin:2px 44px 8px 0;color:#650500;font-size:18px}
+#wrPop h4{margin:14px 0 6px;color:#650500;font-size:15px}
+#wrPop p{margin:0 0 4px;color:#333;font-size:14px}
+#wrPop a{color:#650500}
+#wrRad{display:none;margin:0 0 12px}#wrRad iframe{display:block;width:256px;height:256px;border:0;margin:0 auto;background:#e7e7e7}
+#wrX{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:transparent;font-size:24px;line-height:1;color:#650500;cursor:pointer}
+.wrNu{display:flex;gap:12px;align-items:center;background:#e7e7e7;border-radius:4px;padding:8px 12px}
+.wrNu .t{font-size:30px;font-weight:700;line-height:1.1;white-space:nowrap}
+.wrI{font-size:26px;line-height:1.2;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.wrU{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end}
+.wrU div{text-align:center;font-size:11px;color:#444}
+.wrU .k{height:64px;display:flex;align-items:flex-end;background:#f1f1f1;border-radius:2px;overflow:hidden}
+.wrU .k i,.wrV .k i{display:block;background:#2f6fb0}
+.wrU .k i{width:100%}
+.wrD{width:100%;border-collapse:collapse;font-size:14px}
+.wrD th{background:#650500;color:#fff;text-align:right;font-weight:600;font-size:12px;padding:4px 6px}
+.wrD td{padding:3px 6px;border-bottom:1px solid #ddd;text-align:right;white-space:nowrap;vertical-align:middle}
+.wrD th:first-child,.wrD td:first-child{text-align:left}
+.wrD .wrI{font-size:20px;text-align:center}
+.wrV{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+.wrV .k{height:12px;background:#f1f1f1;border-radius:2px;overflow:hidden}
+.wrV .k i{height:100%}
+.wrV b{text-align:right;white-space:nowrap}
+.wrF{margin-top:12px;font-size:12px;color:#555}
+#wrPop .kn{display:inline-block;margin:8px 8px 4px 0;background:#650500;color:#fff;border:0;border-radius:4px;padding:10px 14px;font:600 14px Barlow,sans-serif;text-decoration:none;cursor:pointer}
 #lwStart{position:absolute;left:12px;top:86px;z-index:4;height:40px;padding:0 14px;border:0;border-radius:20px;background:#fff;color:#650500;font:600 15px Barlow,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #lwStart:focus-visible,#lwBalk button:focus-visible,#lwKies button:focus-visible{outline:3px solid #ff9933;outline-offset:2px}
 .tekent #lwStart,.loopt #lwStart,.kiest #lwStart,.vliegt #lwStart{display:none}
@@ -199,6 +225,7 @@ body.tkvorm #tkKlaar,body.tkvorm #tkTerug{display:none}
   <div id="stage">
     <div id="kompas" aria-label="Kompas"><div class="naald"><span>N</span></div><div class="kzon"></div></div>
     <div class="hint">Slepen = draaien · scrollen/knijpen = zoomen · klik op een gebouw, boom of kas</div>
+    <div id="wrPop" role="dialog" aria-modal="false" aria-labelledby="wrKop"><button id="wrX" aria-label="Sluiten">×</button><h3 id="wrKop">Weer bij de Oale Esch</h3><div id="wrRad"></div><div id="wrVak" aria-live="polite"></div><details class="wrF"><summary>Wat meet het weerstation?</summary>Neerslag (de open bak), windsnelheid (de draaiende cups), windrichting (de vaan onderaan), en temperatuur en luchtvochtigheid (achter de witte schijven).</details></div>
     <div id="vidPop" role="dialog" aria-modal="false" aria-label="Filmpje van de torenvalken"><button id="vidX" aria-label="Sluiten">×</button><b>Torenvalken in het uilennest</b><div id="vidVak"></div><p>Achterkant boerderij, net onder de nok. <a href="https://www.youtube.com/watch?v=JZuMretJN9E" target="_blank" rel="noopener">Open op YouTube</a></p></div>
     <div id="legPop" role="dialog" aria-label="Legcurve kippen"><button aria-label="Sluiten">×</button><b>Kipcaravan · eierproductie vs. Lohmann-curve</b><img src="legcurve.jpg" alt="Werkelijk legpercentage (22 juni – 24 okt) tegenover de Lohmann-norm, week 18–40"></div>
     <div id="kaart" role="dialog" aria-live="polite"><button aria-label="Sluiten">×</button><span class="k-nr"></span><b class="k-soort"></b><div class="k-ras"></div><div class="k-not"></div></div>
@@ -261,6 +288,7 @@ body.tkvorm #tkKlaar,body.tkvorm #tkTerug{display:none}
         <button data-v="voorkant" data-s="boerderij">Boerderij</button>
         <button data-v="boerderij" data-s="gemeenschappelijk">Interieur boerderij</button>
         <button data-v="park">Parkeerplaats</button>
+        <button data-v="weer">Weerstation</button>
         <button data-v="uil">Torenvalkennest</button>
         <button data-v="woonhuis" data-s="woonhuis">Woonhuis</button>
         <button data-v="schuur" data-s="schuur">Twickelschuur</button>
@@ -541,6 +569,7 @@ const TYPES={
   erf_laurier:{n:'Laurierhaag',f:0,meta:'± 1,5 m hoog · langs de oprit',d:'Geschoren laurierhaag van ongeveer 1,5 m hoog aan de rechterkant van het woonhuis. De linkerkant is nog niet aangelegd. Langs de oprit loopt de haag door en buigt langs de rand van de bestrating naar de zijgevel van het woonhuis. Groenblijvend, dus ook in de winter een groene afscherming.'},
   prieel:{n:'Prieel',f:0,meta:'houten tuinhuisje in de punt van de laurierhaag',d:'Vierkant houten prieel met een donker shingle-dak (met mos), diagonaal latwerk en boogjes boven de openingen. Achter- en linkerwand dichtgemaakt met planken, binnen een picknicktafel en stoelen.'},
   wadi:{n:'Wadi',f:0,meta:'± 54 m² · 1,50 m diep · schuine oevers',d:'Verlaagde kom met schuine oevers die regenwater opvangt en langzaam in de bodem laat zakken. Onderin, waar het vaak nat is, staan grote lisdodde en gele lis. Op de natte oever groeien pitrus, zegge, dotterbloem en grote kattenstaart. De bovenrand is ruig gras. Het water is getekend zoals na een flinke bui; in droge tijd kan de wadi leeg staan.'},
+  weer:{n:'Weerstation',f:0,kaal:1,meta:'ongeveer 1,35 m hoog · rand van de akker bij de kassen',d:'Meet neerslag (de open bak), windsnelheid (de draaiende cups), windrichting (de vaan onderaan), en temperatuur en luchtvochtigheid (achter de witte schijven).'},
   p_bus:{n:'Groene bus',f:0,kaal:1,meta:'parkeerplaats',d:'Groen busje, geparkeerd met de neus naar de zijkant.'},
   p_land:{n:'Land Rover',f:0,kaal:1,meta:'parkeerplaats',d:'Zwarte terreinwagen met imperiaal en reservewiel achterop.'},
   p_kar:{n:'Aanhangwagen',f:0,kaal:1,meta:'parkeerplaats',d:'Open aanhangwagen met houten vloer, met de dissel naar de zijkant.'},
@@ -1588,6 +1617,39 @@ function vidOpen(){const v=document.getElementById('vidVak');v.textContent='';do
   document.getElementById('vidPop').style.display='block';document.getElementById('vidX').focus({preventScroll:true})}
 function vidDicht(){document.getElementById('vidPop').style.display='none';document.getElementById('vidVak').textContent=''}
 document.getElementById('vidX').onclick=e=>{e.stopPropagation();vidDicht()};addEventListener('keydown',e=>{if(e.key==='Escape')vidDicht()});
+/* ---------- weerscherm bij het weerstation: verwachting en neerslag van Open-Meteo voor Vaaltweg 6, Borne ---------- */
+const WR={site:'https://digitaltwinherenboerderi.vercel.app/#weer',url:'https://api.open-meteo.com/v1/forecast?latitude=52.305&longitude=6.715&timezone=Europe%2FAmsterdam&past_days=5&forecast_days=6&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&hourly=precipitation,precipitation_probability',d:null,t:0,nr:0};
+const wrCode=c=>c===0?['☀️','Zonnig']:c===1?['🌤️','Vrijwel onbewolkt']:c===2?['⛅','Half bewolkt']:c===3?['☁️','Bewolkt']:c===45||c===48?['🌫️','Mist']:c>=51&&c<=57?['🌦️','Motregen']:c===66||c===67?['🌧️','IJzel']:c>=61&&c<=65?['🌧️',c===61?'Lichte regen':c===65?'Zware regen':'Regen']:c>=71&&c<=77?['🌨️','Sneeuw']:c>=80&&c<=82?['🌦️',c===82?'Zware buien':'Buien']:c===85||c===86?['🌨️','Sneeuwbuien']:c>=95?['⛈️','Onweer']:['·','Onbekend'];
+const wrE=(t,k,x)=>{const e=document.createElement(t);if(k)e.className=k;if(x!=null)e.textContent=x;return e},wrG=(v,n=0,e='')=>v==null||!isFinite(v)?'–':fmt(+v,n)+e;
+function wrDag(s,lang){const d=new Date(s+'T12:00:00Z');return d.toLocaleDateString('nl-NL',{weekday:lang?'long':'short',day:'numeric',month:'short',timeZone:'UTC'})}
+function wrToon(d){const v=document.getElementById('wrVak'),c=d.current,D=d.daily,H=d.hourly;v.textContent='';
+  const nu=String(c.time),van=nu.slice(0,10),iV=D.time.indexOf(van);if(iV<0)throw new Error('datum');
+  // nu
+  {const [ic,tx]=wrCode(+c.weather_code),n=wrE('div','wrNu'),i=wrE('span','wrI',ic),r=['noorden','noordoosten','oosten','zuidoosten','zuiden','zuidwesten','westen','noordwesten'][Math.round((+c.wind_direction_10m||0)/45)%8],w=wrE('div');i.setAttribute('aria-hidden','true');n.append(i,wrE('span','t',wrG(c.temperature_2m,1,' °C')));w.append(wrE('b','',tx),wrE('div','','Wind '+wrG(c.wind_speed_10m,0,' km/u')+' uit het '+r),wrE('div','','Luchtvochtigheid '+wrG(c.relative_humidity_2m,0,'%')));n.append(w);v.append(n)}
+  // kans op buien, komende 12 uur
+  {const h0=H.time.findIndex(t=>t>nu),U=[];for(let i=Math.max(0,h0);i<H.time.length&&U.length<12;i++)U.push({u:H.time[i].slice(11,13),p:H.precipitation_probability[i],mm:H.precipitation[i]});
+   v.append(wrE('h4','','Kans op buien, komende 12 uur'));const mx=U.filter(q=>q.p!=null).reduce((a,q)=>!a||q.p>a.p?q:a,null),som=U.reduce((a,q)=>a+(+q.mm||0),0);
+   v.append(wrE('p','',!mx?'Geen gegevens.':mx.p<20?'Waarschijnlijk droog: de kans blijft onder de 20%.':'Grootste kans rond '+(+mx.u)+' uur: '+wrG(mx.p,0,'%')+'. Verwacht in totaal '+wrG(som,1,' mm')+'.'));
+   const g=wrE('div','wrU');U.forEach(q=>{const e=wrE('div'),k=wrE('div','k'),b=wrE('i');b.style.height=Math.max(0,Math.min(100,+q.p||0))+'%';k.append(b);k.title=(+q.u)+' uur: '+wrG(q.p,0,'%')+', '+wrG(q.mm,1,' mm');e.append(wrE('div','',wrG(q.p)),k,wrE('div','',+q.u));g.append(e)});v.append(g);v.append(wrE('div','wrF','Boven: kans in procenten. Onder: het uur.'));v.lastChild.style.marginTop='2px'}
+  // komende vijf dagen
+  {v.append(wrE('h4','','Komende 5 dagen'));const t=wrE('table','wrD'),k=wrE('tr');['Dag','Weer','Max','Min','Kans','Regen'].forEach(x=>k.append(wrE('th','',x)));t.append(k);
+   for(let i=iV+1;i<=iV+5&&i<D.time.length;i++){const [ic,tx]=wrCode(+D.weather_code[i]),r=wrE('tr'),w=wrE('td','wrI',ic);w.title=tx;w.setAttribute('aria-label',tx);r.append(wrE('td','',wrDag(D.time[i])),w,wrE('td','',wrG(D.temperature_2m_max[i],0,'°')),wrE('td','',wrG(D.temperature_2m_min[i],0,'°')),wrE('td','',wrG(D.precipitation_probability_max[i],0,'%')),wrE('td','',wrG(D.precipitation_sum[i],1,' mm')));t.append(r)}v.append(t)}
+  // gevallen neerslag, laatste vijf dagen
+  {v.append(wrE('h4','','Gevallen neerslag, laatste 5 dagen'));const i0=Math.max(0,iV-5),W=D.precipitation_sum.slice(i0,iV).map(x=>+x||0),mx=Math.max(5,...W),g=wrE('div','wrV');W.forEach((mm,j)=>{const k=wrE('div','k'),b=wrE('i');b.style.width=mm/mx*100+'%';k.append(b);g.append(wrE('span','',wrDag(D.time[i0+j])),k,wrE('b','',wrG(mm,1,' mm')))});v.append(g);
+   const p=wrE('p','','Samen '+wrG(W.reduce((a,b)=>a+b,0),1,' mm')+'. Vandaag '+wrG(D.precipitation_sum[iV],1,' mm')+' (gevallen en nog verwacht).');p.style.marginTop='6px';v.append(p)}
+  {const f=wrE('div','wrF','Stand van '+nu.slice(11,16)+' uur. Berekend voor deze plek met weermodellen, niet gemeten door het weerstation zelf. Bron: '),a=wrE('a','','Open-Meteo');a.href='https://open-meteo.com/';a.target='_blank';a.rel='noopener';f.append(a,' (CC BY 4.0).');v.append(f)}}
+function wrFout(){const v=document.getElementById('wrVak');v.textContent='';const kn=wrE('button','kn','Opnieuw proberen');kn.onclick=e=>{e.stopPropagation();wrOpen()};
+  if(inClaude()){v.append(wrE('p','','Binnen Claude mag deze pagina geen weergegevens van buiten ophalen. Op de website zie je hier de buienradar en de actuele verwachting.'));const a=wrE('a','kn','Open het weer op de website');a.href=WR.site;a.target='_blank';a.rel='noopener';v.append(a)}
+  else v.append(wrE('p','','Het weer kon niet worden opgehaald. Controleer je internetverbinding of probeer het zo nog eens.'),kn)}
+async function wrOpen(){const pop=document.getElementById('wrPop'),v=document.getElementById('wrVak'),nr=++WR.nr;document.getElementById('legPop').style.display='none';pop.style.display='block';pop.scrollTop=0;wrRadar(true);document.getElementById('wrX').focus({preventScroll:true});
+  if(WR.d&&Date.now()-WR.t<6e5){wrToon(WR.d);return}
+  v.textContent='';v.append(wrE('p','','Weer ophalen…'));const st=new AbortController(),tm=setTimeout(()=>st.abort(),12000);
+  try{const a=await fetch(WR.url,{signal:st.signal});if(!a.ok)throw new Error('status '+a.status);const d=await a.json();if(nr!==WR.nr)return;wrToon(d);WR.d=d;WR.t=Date.now()}catch(e){if(nr===WR.nr)wrFout()}finally{clearTimeout(tm)}}
+/* Buienradar-kaartje (gadget van buienradar.nl); alleen op de website, Claude blokkeert vensters van andere sites */
+function wrRadar(aan){const v=document.getElementById('wrRad');if(!aan||inClaude()){v.textContent='';v.style.display='none';return}if(v.firstChild)return;
+  const f=document.createElement('iframe');f.src='https://gadgets.buienradar.nl/gadget/zoommap/?lat=52.30&lng=6.75&overname=2&zoom=8&naam=Borne&size=2&voor=1';f.width=256;f.height=256;f.title='Buienradar Borne';f.setAttribute('scrolling','no');v.append(f);v.style.display='block'}
+function wrDicht(){WR.nr++;wrRadar(false);document.getElementById('wrPop').style.display='none'}
+document.getElementById('wrX').onclick=e=>{e.stopPropagation();wrDicht()};addEventListener('keydown',e=>{if(e.key==='Escape')wrDicht()});
 document.querySelector('#legPop button').onclick=e=>{e.stopPropagation();document.getElementById('legPop').style.display='none'};
 function placeErf(){
   [erfG,zichtG].forEach(G=>G.children.slice().forEach(o=>{G.remove(o);o.traverse(c=>{const i=gebPicks.indexOf(c);if(i>=0)gebPicks.splice(i,1)})}));
@@ -1678,6 +1740,34 @@ function placeErf(){
 
 
 /* ---------- prieel in de punt van de laurierhaag (naar foto) ---------- */
+/* ---------- weerstation op Peters tekening 'weerstation', naar foto; H = extra lengte van de poot t.o.v. de foto ---------- */
+const WEER={px:2465.1,py:551.3,H:.35,cups:null,vaan:null};
+function placeWeer(){const s=FOTO.pxm,x=(WEER.px-FOTO.cx)/s,z=(WEER.py-FOTO.cy)/s,g=new THREE.Group(),H=WEER.H,M=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r,side:THREE.DoubleSide}),wit=M(0xeeeeec,.5),gr=M(0xd9dad8,.55),zw=M(0x18191b,.35),schr=M(0x8b9094,.35),
+    zet=(geo,m,X=0,Y=0,Z=0,p=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(X,Y,Z);o.castShadow=o.receiveShadow=true;p.add(o);return o},cil=(r1,r0,h,n=28)=>new THREE.CylinderGeometry(r1,r0,h,n),doos=(w,h,d)=>new THREE.BoxGeometry(w,h,d),
+    draai=(P,m,X,Z)=>zet(new THREE.LatheGeometry(P.map(([a,b])=>new THREE.Vector2(a,b)),32),m,X,0,Z);
+  wit.emissive.setHex(0x34342f);gr.emissive.setHex(0x2a2a27);
+  // x = 0 bij de poot; voetplaat met schroeven, klem en vierkante poot
+  zet(doos(.32,.035,.2),wit,0,.0175,0);zet(doos(.17,.075,.1),wit,-.03,.07,0);[-1,1].forEach(a=>[-1,1].forEach(b=>zet(cil(.009,.009,.006,10),schr,a*.135,.037,b*.075)));
+  const top=.62+H;zet(doos(.07,top-.05,.06),wit,0,(top+.05)/2,0);zet(doos(.09,.13,.08),wit,0,top+.03,0);[[.075,.052],[top,.042]].forEach(([y,d])=>{const q=zet(cil(.008,.008,.006,10),schr,0,y,d);q.rotation.x=Math.PI/2});
+  // regenmeter: open bak met trechter
+  const rx=-.137;draai([[0,.645+H],[.12,.645+H],[.127,.66+H],[.127,.815+H],[.121,.82+H],[.129,.826+H],[.13,.922+H],[.122,.922+H],[.119,.85+H],[.02,.80+H],[0,.795+H]],wit,rx,0);zet(doos(.07,.025,.06),gr,rx-.02,.633+H,0);
+  // arm naar de windmeter, met holle onderkant bij de poot
+  {const S=new THREE.Shape();S.moveTo(-.12,.655+H);S.lineTo(-.075,.655+H);S.quadraticCurveTo(-.03,.735+H,.09,.735+H);S.lineTo(.3,.72+H);S.lineTo(.3,.775+H);S.lineTo(.02,.808+H);S.lineTo(-.12,.808+H);const m=zet(new THREE.ExtrudeGeometry(S,{depth:.1,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:2}),wit,0,0,-.05)}
+  zet(cil(.026,.031,.075),wit,-.028,.845+H,0);zet(cil(.02,.02,.004),zw,-.028,.884+H,0);zet(cil(.013,.016,.09,16),wit,.022,.85+H,-.02);zet(new THREE.SphereGeometry(.013,14,10),wit,.022,.895+H,-.02);
+  {const q=zet(new THREE.TorusGeometry(.017,.004,8,20),wit,.045,.808+H,.02);q.rotation.x=Math.PI/2}
+  // stralingsscherm: gestapelde witte schijven rond de temperatuurmeter
+  zet(cil(.05,.05,.17),gr,.15,.64+H,0);for(let i=0;i<6;i++)draai([[.05,.012],[.082,.004],[.094,-.012],[.09,-.014],[.078,-.002],[.05,.004]].map(([a,b])=>[a,b+.715-i*.03+H]),wit,.15,0);zet(cil(.07,.05,.012),wit,.15,.548+H,0);
+  // windmeter: dubbele kegel, cups en vaan
+  const wx=.315;draai([[0,.88+H],[.046,.88+H],[.05,.87+H],[.079,.71+H],[.081,.695+H],[.077,.688+H],[.04,.545+H],[.034,.53+H],[.034,.518+H],[0,.518+H]],wit,wx,0);zet(doos(.012,.06,.006),zw,wx,.655+H,.068);
+  const C=new THREE.Group();C.position.set(wx,.922+H,0);g.add(C);
+  {const m=new THREE.Mesh(new THREE.LatheGeometry([[0,.036],[.036,.036],[.048,.028],[.051,.01],[.05,-.036],[0,-.036]].map(([a,b])=>new THREE.Vector2(a,b)),28),zw);m.castShadow=true;C.add(m)}
+  for(let i=0;i<3;i++){const A=new THREE.Group();A.rotation.y=i*2.0944;C.add(A);const a=zet(cil(.007,.009,.1,10),zw,.095,0,0,A);a.rotation.z=Math.PI/2;const k=zet(new THREE.SphereGeometry(.043,20,12,0,6.2832,0,Math.PI/2),zw,.175,0,.012,A);k.rotation.x=-Math.PI/2}
+  const W=new THREE.Group();W.position.set(wx,.503+H,0);g.add(W);zet(cil(.02,.018,.036),gr,0,0,0,W);{const a=zet(cil(.008,.008,.09,10),wit,-.055,.006,0,W);a.rotation.z=Math.PI/2;const S=new THREE.Shape();S.moveTo(-.06,.012);S.lineTo(-.165,.028);S.quadraticCurveTo(-.18,.02,-.182,-.05);S.quadraticCurveTo(-.184,-.078,-.15,-.08);S.lineTo(-.115,-.078);S.quadraticCurveTo(-.07,-.07,-.06,.0);zet(new THREE.ExtrudeGeometry(S,{depth:.006,bevelEnabled:false}),wit,0,0,-.003,W);const n=zet(new THREE.SphereGeometry(1,18,10),wit,.09,-.004,0,W);n.scale.set(.075,.017,.012)}
+  WEER.cups=C;WEER.vaan=W;g.position.set(x,0,z);g.rotation.y=.15;g.traverse(c=>{if(c.isMesh){c.userData={type:'weer',geenHl:true};gebPicks.push(c)}});geb.add(g);
+  // ruim onzichtbaar blok, zodat je het smalle station makkelijk aanklikt
+  const k=new THREE.Mesh(doos(.75,1.35,.45),leegM);k.position.set(x+.05,.68,z);k.userData={type:'weer',geenHl:true};geb.add(k);gebPicks.push(k);gebLabels.push([new THREE.Vector3(x,1.9,z),'Weerstation'])}
+// cups draaien en de vaan zwaait rustig mee met de wind
+function weerStap(){if(reduce||!WEER.cups)return;const t=performance.now()/1000;WEER.cups.rotation.y=t*3.4+Math.sin(t*.4)*2;WEER.vaan.rotation.y=-.5+Math.sin(t*.5)*.3+Math.sin(t*1.3)*.1}
 function placePrieel(){const s=FOTO.pxm,x=(2532-FOTO.cx)/s,z=(1955-FOTO.cy)/s,g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(-.38,-.93);
   const hout=0x8a8172,donker=0x5e574c,B=3.0,hb=B/2,H=2.15,
     box=(w,hh,d,c,px,py,pz,ry=0,rz=0)=>{const m=blok(w,hh,d,c,px,py,pz);m.rotation.y=ry;m.rotation.z=rz;m.castShadow=true;g.add(m);return m};
@@ -2001,6 +2091,7 @@ renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clie
   const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
   const vis=[...picks,...gebPicks].filter(m=>{let o=m;while(o){if(!o.visible)return false;o=o.parent}return true});
   const hits=ray.intersectObjects(vis,false);const h=hits.find(x=>x.object.userData.type!=='folie')||hits[0];
+  if(h&&h.object.userData.type==='weer'){select(null);wrOpen();return}
   if(h&&h.object.userData.type==='uilennest'){select(null);vidOpen();return}
   {const lp=document.getElementById('legPop'),open=lp.style.display==='block';lp.style.display=(h&&h.object.userData.type==='kipcaravan'&&!open)?'block':'none'}
   if(h&&h.object.userData.type==='fruitboom'&&h.instanceId!=null){const i=h.object.userData.kind==='c'?Math.floor(h.instanceId/2):h.instanceId,f=VEG.f[i];
@@ -2037,7 +2128,7 @@ let fly=null;
 const W2=v=>v.applyMatrix4(twin.matrixWorld);
 function objView(t,kant,d=24){const g=geb.children.find(c=>c.userData.g&&c.userData.g.t===t),p=g.position,r=g.rotation.y,fx=Math.sin(r)*kant,fz=Math.cos(r)*kant,rx=Math.cos(r),rz=-Math.sin(r);
   return [V(p.x+fx*d+rx*d*.45,d*.4,p.z+fz*d+rz*d*.45),V(p.x,2.5,p.z)]}
-const VIEWS={gem:()=>{barnGrp.updateMatrixWorld(true);return [barnGrp.localToWorld(V(2.45,2.45,16.3)),barnGrp.localToWorld(V(-.25,1.05,12.4))]},kraam:()=>{barnGrp.updateMatrixWorld(true);return [barnGrp.localToWorld(V(6.2,2.1,2)),barnGrp.localToWorld(V(4.1,.7,-4.5))]},koel:()=>{barnGrp.updateMatrixWorld(true);return [barnGrp.localToWorld(V(0,2.1,-7.5)),barnGrp.localToWorld(V(0,1.4,2.3))]},park:()=>{const s=FOTO.pxm,w=(a,b,y)=>{const x=(a-FOTO.cx)/s,z=(b-FOTO.cy)/s;return new THREE.Vector3(x,y,z)};return [w(2735,1375,9),w(2640,1525,.5)]},gewasB:()=>{document.getElementById('tGewas').checked=true;document.getElementById('tDek').checked=true;if(+phase.value<4)phase.value=5;applyVis();twin.updateMatrixWorld(true);return [twin.localToWorld(V(0,innerWidth>900?25:40,P.L/2+12)),twin.localToWorld(V(innerWidth>900?4:0,0,1))]},deurenA:()=>{if(+phase.value<5){phase.value=5;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(2,2.6,-P.L/2-(innerWidth>900?13:20))),twin.localToWorld(V(innerWidth>900?-2:0,1.6,-P.L/2))]},deuren:()=>{if(+phase.value<5){phase.value=5;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(-2,2.3,P.L/2+(innerWidth>900?15:24))),twin.localToWorld(V(innerWidth>900?2:0,1.6,P.L/2))]},vent:()=>{if(+phase.value<4){phase.value=4;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(P.w-6.2,1.75,8.2)),twin.localToWorld(V(P.w,1.05,innerWidth>900?3.6:1))]},wadi:()=>{const {x,z}=wadiPt.m;return [V(x+9,dY(x,z)+6.5,z+9),V(x,dY(x,z)-.7,z)]},trekker:()=>{document.getElementById('tTrek').checked=true;setTimeout(()=>volgTrekker=true,1300);const p=trekker.g.position;return [V(p.x+12,p.y+6,p.z+12),V(p.x,p.y+1,p.z)]},grondwater:()=>{tGw.checked=true;applyVis();const s=FOTO.pxm,x=(2300-FOTO.cx)/s,z=(700-FOTO.cy)/s;return [V(x-150,95,z+210),V(x+10,-3,z-20)]},overzicht:()=>[W2(V(P.w*3.2,24,P.L*1.05)),W2(V(0,2,0))],binnen:()=>[W2(V(-P.w/2,1.7,P.L/2-1.5)),W2(V(-P.w/2,2.3,-P.L/2))],gevel:()=>[W2(V(0,3.2,P.L/2+P.w*2.6)),W2(V(0,2.6,0))],boven:()=>[V(.01,P.L*2.4,.01),V(0,0,0)],boomgaard:()=>{const s=FOTO.pxm,cx=(1860-FOTO.cx)/s,cz=(1494-FOTO.cy)/s;return [V(cx+14,22,cz+30),V(cx,2,cz)]},landschap:()=>[V(-180,520,620),V(190,0,110)],woonhuis:()=>objView('woonhuis',1),schuur:()=>objView('schuur',-1),kipcaravan:()=>objView('kipcaravan',1,14),
+const VIEWS={weer:()=>{const s=FOTO.pxm,x=(WEER.px-FOTO.cx)/s,z=(WEER.py-FOTO.cy)/s,y=dY(x,z);return [V(x-1.1,y+1.35,z+2.3),V(x+(innerWidth>900?.35:0),y+.8,z)]},gem:()=>{barnGrp.updateMatrixWorld(true);return [barnGrp.localToWorld(V(2.45,2.45,16.3)),barnGrp.localToWorld(V(-.25,1.05,12.4))]},kraam:()=>{barnGrp.updateMatrixWorld(true);return [barnGrp.localToWorld(V(6.2,2.1,2)),barnGrp.localToWorld(V(4.1,.7,-4.5))]},koel:()=>{barnGrp.updateMatrixWorld(true);return [barnGrp.localToWorld(V(0,2.1,-7.5)),barnGrp.localToWorld(V(0,1.4,2.3))]},park:()=>{const s=FOTO.pxm,w=(a,b,y)=>{const x=(a-FOTO.cx)/s,z=(b-FOTO.cy)/s;return new THREE.Vector3(x,y,z)};return [w(2735,1375,9),w(2640,1525,.5)]},gewasB:()=>{document.getElementById('tGewas').checked=true;document.getElementById('tDek').checked=true;if(+phase.value<4)phase.value=5;applyVis();twin.updateMatrixWorld(true);return [twin.localToWorld(V(0,innerWidth>900?25:40,P.L/2+12)),twin.localToWorld(V(innerWidth>900?4:0,0,1))]},deurenA:()=>{if(+phase.value<5){phase.value=5;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(2,2.6,-P.L/2-(innerWidth>900?13:20))),twin.localToWorld(V(innerWidth>900?-2:0,1.6,-P.L/2))]},deuren:()=>{if(+phase.value<5){phase.value=5;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(-2,2.3,P.L/2+(innerWidth>900?15:24))),twin.localToWorld(V(innerWidth>900?2:0,1.6,P.L/2))]},vent:()=>{if(+phase.value<4){phase.value=4;applyVis()}twin.updateMatrixWorld(true);return [twin.localToWorld(V(P.w-6.2,1.75,8.2)),twin.localToWorld(V(P.w,1.05,innerWidth>900?3.6:1))]},wadi:()=>{const {x,z}=wadiPt.m;return [V(x+9,dY(x,z)+6.5,z+9),V(x,dY(x,z)-.7,z)]},trekker:()=>{document.getElementById('tTrek').checked=true;setTimeout(()=>volgTrekker=true,1300);const p=trekker.g.position;return [V(p.x+12,p.y+6,p.z+12),V(p.x,p.y+1,p.z)]},grondwater:()=>{tGw.checked=true;applyVis();const s=FOTO.pxm,x=(2300-FOTO.cx)/s,z=(700-FOTO.cy)/s;return [V(x-150,95,z+210),V(x+10,-3,z-20)]},overzicht:()=>[W2(V(P.w*3.2,24,P.L*1.05)),W2(V(0,2,0))],binnen:()=>[W2(V(-P.w/2,1.7,P.L/2-1.5)),W2(V(-P.w/2,2.3,-P.L/2))],gevel:()=>[W2(V(0,3.2,P.L/2+P.w*2.6)),W2(V(0,2.6,0))],boven:()=>[V(.01,P.L*2.4,.01),V(0,0,0)],boomgaard:()=>{const s=FOTO.pxm,cx=(1860-FOTO.cx)/s,cz=(1494-FOTO.cy)/s;return [V(cx+14,22,cz+30),V(cx,2,cz)]},landschap:()=>[V(-180,520,620),V(190,0,110)],woonhuis:()=>objView('woonhuis',1),schuur:()=>objView('schuur',-1),kipcaravan:()=>objView('kipcaravan',1,14),
   eiken:()=>{const s=FOTO.pxm,x=(2475-FOTO.cx)/s,z=(1454-FOTO.cy)/s;return [V(x+45,14,z-35),V(x,9,z)]},agro:()=>{const s=FOTO.pxm,x=(AGRO.ctr[0]-FOTO.cx)/s,z=(AGRO.ctr[1]-FOTO.cy)/s;return [V(x-70,120,z-170),V(x,0,z)]},erfbepl:()=>{const b=bas.position;return [V(b.x+55,60,b.z+70),V(b.x+12,0,b.z-8)]},erf:()=>[V(-150,175,-70),V(-15,0,90)],uil:()=>{if(tInt.checked){tInt.checked=false;applyVis()}barnGrp.updateMatrixWorld(true);return [barnGrp.localToWorld(V(2.5,7,-31)),barnGrp.localToWorld(V(0,6.6,-17))]},voorkant:()=>{const b=barnGrp.position,r=barnGrp.rotation.y,fx=Math.sin(r),fz=Math.cos(r);return [V(b.x+fx*42-fz*16,6,b.z+fz*42+fx*16),V(b.x+fx*14,4,b.z+fz*14)]},boerderij:()=>{tInt.checked=true;applyVis();const b=barnGrp.position,r=barnGrp.rotation.y;return [V(b.x+Math.sin(r)*30-Math.cos(r)*12,26,b.z+Math.cos(r)*30+Math.sin(r)*12),V(b.x+Math.sin(r)*6,0,b.z+Math.cos(r)*6)]},bassin:()=>{const b=bas.position;return [V(b.x+27,14,b.z+30),V(b.x,-1,b.z)]}};
 controls.addEventListener('start',()=>volgTrekker=false);
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{lwUit();tkZet(false)}));
@@ -2411,8 +2502,8 @@ const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 function loop(){requestAnimationFrame(loop);
   if(fly){fly.k=reduce?1:Math.min(1,fly.k+.035);const e=fly.k<.5?2*fly.k*fly.k:1-Math.pow(-2*fly.k+2,2)/2;
     camera.position.lerpVectors(fly.p0,fly.p,e);controls.target.lerpVectors(fly.t0,fly.t,e);if(fly.k>=1)fly=null}
-  huisVlak();if(!tkAan)trekkerStap();droneStap();ventStap();telerStap();lwStap();binnenLicht();if(!drone&&!lw)controls.update();renderer.render(scene,camera);placeLabels();zetKompas();tkTeken()}
-build();tekenExtra();placeAgro();placeErf();try{placePrieel()}catch(e){console.error(e)}try{placeHeftruck()}catch(e){console.error(e)}try{placeAutos()}catch(e){console.error(e)}try{placeWadi();gebLabels.push([new THREE.Vector3(wadiPt.m.x,2.2,wadiPt.m.z),'Wadi'])}catch(e){console.error(e)}try{placeTrekker();if(reduce)document.getElementById("tTrek").checked=false}catch(e){console.error(e)}renderGebLabels();zetSeizoen(+zDag.value);setInterval(voegTakken,800);{const [p,t]=VIEWS.erf();camera.position.copy(p);controls.target.copy(t)}loop();
+  huisVlak();if(!tkAan)trekkerStap();droneStap();ventStap();telerStap();weerStap();lwStap();binnenLicht();if(!drone&&!lw)controls.update();renderer.render(scene,camera);placeLabels();zetKompas();tkTeken()}
+build();tekenExtra();placeAgro();placeErf();try{placePrieel()}catch(e){console.error(e)}try{placeHeftruck()}catch(e){console.error(e)}try{placeAutos()}catch(e){console.error(e)}try{placeWeer()}catch(e){console.error(e)}try{placeWadi();gebLabels.push([new THREE.Vector3(wadiPt.m.x,2.2,wadiPt.m.z),'Wadi'])}catch(e){console.error(e)}try{placeTrekker();if(reduce)document.getElementById("tTrek").checked=false}catch(e){console.error(e)}renderGebLabels();zetSeizoen(+zDag.value);setInterval(voegTakken,800);{const w=location.hash==='#weer',[p,t]=(w?VIEWS.weer:VIEWS.erf)();camera.position.copy(p);controls.target.copy(t);if(w)wrOpen()}loop();
 }
 </script>
 </body>
