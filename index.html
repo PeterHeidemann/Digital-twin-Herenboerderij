@@ -169,10 +169,26 @@ aside#paneel.dicht{display:none}
 #dLijst{margin:10px 0 6px;padding-left:22px;font-size:14px}
 #dLijst li{display:flex;align-items:center;gap:6px;margin:3px 0}
 #dLijst input{width:62px;height:28px;font:14px Barlow,sans-serif;border:1px solid var(--line);border-radius:3px;padding:0 4px}
-#dLijst button{border:0;background:transparent;color:var(--bxt);font-size:18px;cursor:pointer;margin-left:auto}
+#dLijst button{border:0;background:transparent;color:var(--bxt);font-size:18px;cursor:pointer;min-width:30px;min-height:30px}
+#dLijst .plus{margin-left:auto}
+.vK{margin:14px 0 4px;font-size:15px;color:var(--bxt)}
+#vLijst{list-style:none;margin:0;padding:0;font-size:15px}
+#vLijst li{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--line)}
+#vLijst li.nu{background:#e7e7e7}
+#vLijst .nm{flex:1;min-width:0;text-align:left;padding:8px;border:0;background:transparent;font:600 15px Barlow,sans-serif;color:inherit;cursor:pointer;overflow-wrap:anywhere}
+#vLijst .nm small{display:block;font-weight:400;font-size:13px;color:#555}
+#vLijst .kn{border:0;background:transparent;color:var(--bxt);font-size:17px;min-width:34px;height:36px;cursor:pointer}
+#vLijst .kn.zeker{background:var(--bx);color:#fff;font:600 13px Barlow,sans-serif;padding:0 8px;border-radius:4px}
+#vLijst input,.vN input{flex:1;min-width:0;height:36px;font:15px Barlow,sans-serif;border:1px solid var(--line);border-radius:3px;padding:0 8px}
+.vN{display:flex;gap:6px;margin-top:8px}.vN button{min-height:36px;padding:0 12px;border:0;border-radius:4px;background:var(--bx);color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer}
+#vStat{margin:6px 0 0;font-size:14px;color:#555}
+#dUndo:disabled{opacity:.45;cursor:default}
 .tabs button{padding:8px 6px}
-aside#paneel{width:420px}
+aside#paneel{width:420px}@media(max-width:900px){aside#paneel{max-width:100%;box-sizing:border-box}}
 #dStopF{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;height:42px;padding:0 20px;border:0;border-radius:22px;background:var(--bx);color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+@media(max-width:900px){.punten #dStopF{bottom:84px}}
+.punten .hint:not(#dHint2){display:none}.punten #dHint2{max-width:calc(50% - 130px)}@media(max-width:900px){.punten #dHint2{max-width:calc(100% - 24px)}}
+#dHint2[hidden]{display:none}
 #dStopF.rec::before{content:"● ";color:#ff6b5b}
 /* ---- tekenen ---- */
 #paneel .tabs{flex-wrap:wrap;padding-bottom:0}#paneel .tabs button{flex:0 0 auto;padding:7px 10px}
@@ -225,6 +241,7 @@ body.tkvorm #tkKlaar,body.tkvorm #tkTerug{display:none}
   <div id="stage">
     <div id="kompas" aria-label="Kompas"><div class="naald"><span>N</span></div><div class="kzon"></div></div>
     <div class="hint">Slepen = draaien · scrollen/knijpen = zoomen · klik op een gebouw, boom of kas</div>
+    <div class="hint" id="dHint2" hidden>Klik op de grond, een dak of de oranje lijn voor een nieuw punt · sleep = verplaatsen · Shift + slepen = hoogte</div>
     <div id="wrPop" role="dialog" aria-modal="false" aria-labelledby="wrKop"><button id="wrX" aria-label="Sluiten">×</button><h3 id="wrKop">Weer bij de Oale Esch</h3><div id="wrRad"></div><div id="wrVak" aria-live="polite"></div><details class="wrF"><summary>Wat meet het weerstation?</summary>Neerslag (de open bak), windsnelheid (de draaiende cups), windrichting (de vaan onderaan), en temperatuur en luchtvochtigheid (achter de witte schijven).</details></div>
     <div id="vidPop" role="dialog" aria-modal="false" aria-label="Filmpje van de torenvalken"><button id="vidX" aria-label="Sluiten">×</button><b>Torenvalken in het uilennest</b><div id="vidVak"></div><p>Achterkant boerderij, net onder de nok. <a href="https://www.youtube.com/watch?v=JZuMretJN9E" target="_blank" rel="noopener">Open op YouTube</a></p></div>
     <div id="legPop" role="dialog" aria-label="Legcurve kippen"><button aria-label="Sluiten">×</button><b>Kipcaravan · eierproductie vs. Lohmann-curve</b><img src="legcurve.jpg" alt="Werkelijk legpercentage (22 juni – 24 okt) tegenover de Lohmann-norm, week 18–40"></div>
@@ -444,16 +461,22 @@ body.tkvorm #tkKlaar,body.tkvorm #tkTerug{display:none}
     <div class="tab" data-tab="drone" hidden>
       <section>
         <h2>Droneopname</h2>
-        <p style="margin:0 0 8px">Wijs op de kaart punten aan. De drone vliegt er in een vloeiende lijn langs, op de hoogte die je per punt kiest.</p>
-        <div class="zk"><button id="dPunt" aria-pressed="false">Punten aanwijzen</button><button id="dUndo">Laatste weg</button><button id="dWis">Alles wissen</button><button id="dVb">Voorbeeldvlucht</button></div>
-        <p id="dHint" style="display:none;margin:8px 0 0">Klik op de grond om een punt toe te voegen. Slepen draait nog steeds de camera.</p>
-        <div class="zr"><label for="dH">Hoogte nieuwe punten</label><output id="dHv">40 m</output></div>
-        <input id="dH" type="range" min="5" max="150" step="1" value="40" aria-label="Vlieghoogte nieuwe punten">
+        <p style="margin:0 0 8px">Wijs op de kaart punten aan. De drone vliegt er in een vloeiende lijn langs, op de hoogte van elk punt.</p>
+        <h3 class="vK">Bewaarde vluchten</h3>
+        <ul id="vLijst"></ul>
+        <div class="vN"><input id="vNaam" maxlength="60" placeholder="Naam van deze vlucht" aria-label="Naam van deze vlucht"><button id="vBew">Bewaren</button></div>
+        <p id="vStat" role="status"></p>
+        <h3 class="vK">Route</h3>
+        <div class="zk"><button id="dPunt" aria-pressed="false">Punten toevoegen</button><button id="dUndo" disabled>Ongedaan maken</button><button id="dWis">Alles wissen</button><button id="dVb">Voorbeeldvlucht</button></div>
+        <p id="dHint" style="display:none;margin:8px 0 0">Klik op de oranje lijn: een nieuw punt ertussen. Klik op de grond, een dak of een boom: een nieuw punt aan het eind, vlak boven die plek. Sleep een genummerd punt om het te verplaatsen; met Shift ingedrukt sleep je het omhoog of omlaag.</p>
+        <div class="zr"><label for="dHoog">Extra hoogte boven de muis</label><output id="dHv">0 m</output></div>
+        <input id="dHoog" type="range" min="0" max="150" step="1" value="0" aria-label="Extra hoogte boven de plek van de muis">
         <div class="zr"><label for="dV">Snelheid</label><output id="dVv">30 km/u</output></div>
         <input id="dV" type="range" min="5" max="80" step="1" value="30" aria-label="Vliegsnelheid">
         <div class="bp" style="margin-top:8px"><label for="dKijk">Camera</label><select id="dKijk"><option value="vooruit">Vooruit, schuin omlaag</option><option value="midden">Gericht op het midden van de route</option><option value="opzij">Opzij kijkend (naar links)</option><option value="omlaag">Recht omlaag</option></select></div>
         <label><input type="checkbox" id="dLus"> Rondvlucht: terug naar het beginpunt</label>
         <ol id="dLijst"></ol>
+        <div class="bp" style="margin-top:8px"><label for="dFmt">Video bewaren als</label><select id="dFmt"><option value="mp4">MP4 (speelt overal af)</option><option value="webm">WebM</option></select></div>
         <div class="zk"><button id="dPlay">▶ Afspelen</button><button id="dRec">● Opnemen als video</button></div>
         <p id="dInfo" style="margin:8px 0 0;font-size:14px;color:#666"></p>
         <div id="dDlP" class="zk" hidden><button id="dDl">⬇ Video bewaren</button></div>
@@ -2215,7 +2238,7 @@ function naamVan(h){const u=h.object.userData,t=u.type;
   if(t==='fruitboom'&&h.instanceId!=null){const i=u.kind==='c'?Math.floor(h.instanceId/2):h.instanceId,f=VEG.f[i];if(f&&f[2]===1){const b=OUDEBOMEN.find(o=>o.px===f[0]&&o.py===f[1]);if(b)return b.nr+'. '+b.soort+' – '+b.ras}}
   if(t==='boom'&&h.instanceId!=null){const i=u.kind==='c'?Math.floor(h.instanceId/2):h.instanceId,tt=VEG.t[i];if(tt&&isEik(tt[0],tt[1],tt[2]))return 'Grote eik'}
   return TYPES[t]?TYPES[t].n:null}
-renderer.domElement.addEventListener('pointermove',e=>{if(tLbl.checked||e.buttons||tkAan){tip.style.display='none';return}const now=performance.now();if(now-tipT<90)return;tipT=now;
+renderer.domElement.addEventListener('pointermove',e=>{if(droneModus)return;if(tLbl.checked||e.buttons||tkAan){tip.style.display='none';return}const now=performance.now();if(now-tipT<90)return;tipT=now;
   const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
   const vis=[...picks,...gebPicks].filter(m=>{let o=m;while(o){if(!o.visible)return false;o=o.parent}return true});
   const hits=ray.intersectObjects(vis,false),h=hits.find(x=>x.object.userData.type!=='folie')||hits[0],n=h&&naamVan(h);
@@ -2228,36 +2251,98 @@ try{dronePts=JSON.parse(localStorage.getItem('oe-drone')||'[]')}catch(e){}
 const $d=id=>document.getElementById(id);
 const dPx=p=>[(p.px-FOTO.cx)/FOTO.pxm,(p.py-FOTO.cy)/FOTO.pxm];
 function droneBewaar(){try{localStorage.setItem('oe-drone',JSON.stringify(dronePts))}catch(e){}}
+function droneInst(){try{localStorage.setItem('oe-drone-inst',JSON.stringify({lus:$d('dLus').checked,kijk:$d('dKijk').value,v:+$d('dV').value}))}catch(e){}}
+function droneZet(o){$d('dLus').checked=!!o.lus;if([...$d('dKijk').options].some(q=>q.value===o.kijk))$d('dKijk').value=o.kijk;$d('dV').value=o.v>0?o.v:30;$d('dVv').textContent=$d('dV').value+' km/u';droneInst()}
+try{const o=JSON.parse(localStorage.getItem('oe-drone-inst'));if(o)droneZet(o)}catch(e){}
 function droneCurve(){if(dronePts.length<2)return null;const v=dronePts.map(p=>{const [x,z]=dPx(p);return new THREE.Vector3(x,dY(x,z)+p.h,z)});
   return new THREE.CatmullRomCurve3(v,$d('dLus').checked&&v.length>2,'centripetal',.5)}
-function droneTeken(){droneG.children.slice().forEach(o=>{droneG.remove(o);o.geometry&&o.geometry.dispose()});
-  const bol=new THREE.MeshBasicMaterial({color:0xff9933}),paal=new THREE.LineBasicMaterial({color:0xff9933,transparent:true,opacity:.6});
-  dronePts.forEach((p,i)=>{const [x,z]=dPx(p),g=dY(x,z),m=new THREE.Mesh(new THREE.SphereGeometry(i?1.1:1.6,14,10),i?bol:new THREE.MeshBasicMaterial({color:0x650500}));m.position.set(x,g+p.h,z);droneG.add(m);
-    droneG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,g,z),new THREE.Vector3(x,g+p.h,z)]),paal))});
-  const c=droneCurve();if(c){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getSpacedPoints(400)),new THREE.LineBasicMaterial({color:0xff9933}));droneG.add(l)}
-  const L=$d('dLijst');L.innerHTML='';dronePts.forEach((p,i)=>{const li=document.createElement('li');li.innerHTML='Punt '+(i+1)+' · hoogte <input type="number" min="2" max="300" value="'+p.h+'" aria-label="Hoogte punt '+(i+1)+' in meter"> m <button aria-label="Punt '+(i+1)+' verwijderen">×</button>';
-    li.querySelector('input').onchange=e=>{p.h=Math.max(2,Math.min(300,+e.target.value||p.h));droneBewaar();droneTeken()};li.querySelector('button').onclick=()=>{dronePts.splice(i,1);droneBewaar();droneTeken()};L.appendChild(li)});
-  const v=+$d('dV').value/3.6;$d('dInfo').textContent=c?'Route '+Math.round(c.getLength())+' m · vliegtijd ± '+Math.round(c.getLength()/v)+' s':dronePts.length?'Nog minstens één punt nodig.':'Nog geen route. Kies "Punten aanwijzen" of de voorbeeldvlucht.'}
-function dronePunt(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
-  const h=ray.intersectObjects([foto,land,base],false)[0];if(!h)return;const s=FOTO.pxm;dronePts.push({px:+(h.point.x*s+FOTO.cx).toFixed(1),py:+(h.point.z*s+FOTO.cy).toFixed(1),h:+$d('dH').value});droneBewaar();droneTeken()}
-function zetDroneModus(on){droneModus=on;if(on)lwUit();if(on&&plaatsModus)bMode.click();$d('dPunt').setAttribute('aria-pressed',on);$d('dPunt').textContent=on?'Klaar met aanwijzen':'Punten aanwijzen';$d('dHint').style.display=on?'block':'none';renderer.domElement.style.cursor=on?'crosshair':''}
+/* genummerde bolletjes, altijd even groot in beeld */
+const droneMat=new Map();
+function droneBol(i){if(droneMat.has(i))return droneMat.get(i);const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.beginPath();x.arc(32,32,28,0,7);x.fillStyle=i?'#ff9933':'#650500';x.fill();x.lineWidth=5;x.strokeStyle='#fff';x.stroke();
+  x.fillStyle=i?'#1d1d1d':'#fff';x.font='bold '+(i>8?28:34)+'px Barlow,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,32,34);const m=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),sizeAttenuation:false,depthTest:false,transparent:true});droneMat.set(i,m);return m}
+const dronePos=p=>{const [x,z]=dPx(p);return new THREE.Vector3(x,dY(x,z)+p.h,z)};
+const droneOud=[];
+function droneOnthoud(){droneOud.push(JSON.stringify(dronePts));if(droneOud.length>60)droneOud.shift()}
+function droneKlaar(){droneBewaar();droneTeken()}
+/* punt op de lijn zetten: t is de plaats op de route (0..1), i het punt waar het achter komt */
+function droneTussen(i,t){const c=droneCurve();if(!c)return;const v=c.getPoint(t),s=FOTO.pxm;droneOnthoud();dronePts.splice(i+1,0,{px:+(v.x*s+FOTO.cx).toFixed(1),py:+(v.z*s+FOTO.cy).toFixed(1),h:Math.max(2,Math.min(300,Math.round(v.y-dY(v.x,v.z))))});droneKlaar();$d('dInfo').textContent='Punt '+(i+2)+' toegevoegd. Sleep het naar de goede plek.'}
+function droneTeken(){droneG.children.slice().forEach(o=>{droneG.remove(o);if(!o.isSprite&&o.geometry)o.geometry.dispose()});
+  const paal=new THREE.LineBasicMaterial({color:0xff9933,transparent:true,opacity:.6});
+  dronePts.forEach((p,i)=>{const v=dronePos(p),m=new THREE.Sprite(droneBol(i));m.scale.setScalar(.038);m.position.copy(v);m.renderOrder=20;droneG.add(m);
+    droneG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(v.x,v.y-p.h,v.z),v]),paal))});
+  const c=droneCurve(),n=dronePts.length,seg=c?(c.closed?n:n-1):0;if(c){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getSpacedPoints(400)),new THREE.LineBasicMaterial({color:0xff9933}));droneG.add(l)}
+  const L=$d('dLijst');L.innerHTML='';dronePts.forEach((p,i)=>{const li=document.createElement('li'),inp=document.createElement('input'),x=document.createElement('button');
+    inp.type='number';inp.step='any';inp.min=2;inp.max=300;inp.value=p.h;inp.setAttribute('aria-label','Hoogte punt '+(i+1)+' in meter');inp.onchange=()=>{droneOnthoud();p.h=Math.max(2,Math.min(300,+inp.value||p.h));droneKlaar()};li.append('Punt '+(i+1)+' · hoogte ',inp,' m');
+    if(i<seg){const b=document.createElement('button');b.textContent='+';b.className='plus';b.title='Punt toevoegen na punt '+(i+1);b.setAttribute('aria-label',b.title);b.onclick=()=>{droneTussen(i,(i+.5)/seg);if(!droneModus&&innerWidth>900)zetDroneModus(true)};li.append(b)}else x.className='plus';
+    x.textContent='×';x.title='Punt '+(i+1)+' verwijderen';x.setAttribute('aria-label',x.title);x.onclick=()=>{droneOnthoud();dronePts.splice(i,1);droneKlaar()};li.append(x);L.appendChild(li)});
+  $d('dUndo').disabled=!droneOud.length;vlStat();
+  const v=+$d('dV').value/3.6;$d('dInfo').textContent=c?'Route '+Math.round(c.getLength())+' m · vliegtijd ± '+Math.round(c.getLength()/v)+' s':n?'Nog minstens één punt nodig.':'Nog geen route. Kies "Punten toevoegen" of de voorbeeldvlucht.'}
+/* schermpositie en zoeken van een punt of een stuk lijn onder de muis */
+function droneScherm(v){const r=renderer.domElement.getBoundingClientRect(),q=v.clone().project(camera);return q.z>1?null:[r.left+(q.x+1)/2*r.width,r.top+(1-q.y)/2*r.height]}
+function droneRaak(e){let b=-1,bd=e.pointerType==='touch'?28:18;dronePts.forEach((p,i)=>{const s=droneScherm(dronePos(p));if(!s)return;const d=Math.hypot(s[0]-e.clientX,s[1]-e.clientY);if(d<bd){bd=d;b=i}});return b}
+function droneLijnRaak(e){const c=droneCurve();if(!c)return null;const n=dronePts.length,seg=c.closed?n:n-1,N=seg*40;let bd=e.pointerType==='touch'?20:11,b=null,vor=null;
+  for(let k=0;k<=N;k++){const s=droneScherm(c.getPoint(k/N));if(s&&vor){const dx=s[0]-vor[0],dy=s[1]-vor[1],f=Math.max(0,Math.min(1,((e.clientX-vor[0])*dx+(e.clientY-vor[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(vor[0]+f*dx-e.clientX,vor[1]+f*dy-e.clientY);if(d<bd){bd=d;const t=(k-1+f)/N;b={t,i:Math.min(seg-1,Math.floor(t*seg))}}}vor=s}return b}
+/* punten verslepen: horizontaal op vlieghoogte; de hoogte boven de grond blijft gelijk */
+let droneSleep=null,droneNet=false;const droneVlak=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function droneOpVlak(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);return ray.ray.intersectPlane(droneVlak,new THREE.Vector3())}
+function droneGrijp(e,i,weg){const v=dronePos(dronePts[i]);droneVlak.constant=-v.y;const q=droneOpVlak(e),r=renderer.domElement.getBoundingClientRect();
+  droneSleep={i,v,dx:q?v.x-q.x:0,dz:q?v.z-q.z:0,x:e.clientX,y:e.clientY,weg,vert:e.shiftKey,h0:dronePts[i].h,mpp:camera.position.distanceTo(v)*2*Math.tan(camera.fov*Math.PI/360)/r.height}}
+stage.addEventListener('pointerdown',e=>{droneNet=false;if(!droneModus||drone||e.target!==renderer.domElement||e.button>0)return;if(!e.isPrimary){droneLos();return}const i=droneRaak(e);if(i<0)return;droneNet=true;controls.enabled=false;droneGrijp(e,i,false)},true);
+function droneTip(e,t){if(!t){tip.style.display='none';return}const r=renderer.domElement.getBoundingClientRect();tip.textContent=t;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.display='block'}
+const droneM=v=>v.toLocaleString('nl-NL',{maximumFractionDigits:1})+' m';let droneTt=0;
+addEventListener('pointermove',e=>{if(!droneSleep){if(!droneModus||drone)return;if(e.buttons||e.target!==renderer.domElement||e.pointerType==='touch'){tip.style.display='none';return}const nu=performance.now();if(nu-droneTt<90)return;droneTt=nu;const i=droneRaak(e),l=i<0&&droneLijnRaak(e);
+    renderer.domElement.style.cursor=i>=0?'grab':l?'copy':'crosshair';if(i>=0)droneTip(e,'Punt '+(i+1)+' · '+droneM(dronePts[i].h));else if(l)droneTip(e,'Punt ertussen');else{const g=droneRaakt(e);droneTip(e,g&&'Hoogte '+droneM(g.h))}return}
+  if(!e.isPrimary)return;let S=droneSleep;const p=dronePts[S.i],s=FOTO.pxm;if(!p)return;if(!S.weg){if(Math.hypot(e.clientX-S.x,e.clientY-S.y)<4)return;S.weg=true;droneOnthoud()}
+  if(e.shiftKey!==S.vert){droneGrijp(e,S.i,true);S=droneSleep}
+  if(S.vert){p.h=Math.max(2,Math.min(300,Math.round((S.h0+(S.y-e.clientY)*S.mpp)*2)/2));renderer.domElement.style.cursor='ns-resize'}
+  else{const q=droneOpVlak(e);renderer.domElement.style.cursor='grabbing';if(!q)return;const x=q.x+S.dx,z=q.z+S.dz;if(Math.hypot(x-S.v.x,z-S.v.z)>800)return;p.px=+(x*s+FOTO.cx).toFixed(1);p.py=+(z*s+FOTO.cy).toFixed(1)}
+  droneTeken();droneTip(e,'Punt '+(S.i+1)+' · '+droneM(p.h))});
+function droneLos(){if(!droneSleep)return;if(droneSleep.weg)droneBewaar();droneSleep=null;tip.style.display='none';controls.enabled=!drone;if(droneModus)renderer.domElement.style.cursor='crosshair'}
+addEventListener('pointerup',droneLos);addEventListener('pointercancel',droneLos);
+/* wat ligt er onder de muis? hoogte = dat oppervlak (grond, dak, boomkruin) + 2 m vrije ruimte + de extra hoogte */
+function droneRaakt(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
+  const zicht=m=>{let o=m;while(o){if(!o.visible)return false;o=o.parent}return true},k=ray.intersectObjects([...picks,...gebPicks,foto,land,base].filter(zicht),false)[0];if(!k)return null;const p=k.point;
+  return{x:p.x,z:p.z,h:Math.max(2,Math.min(300,Math.round((Math.max(0,p.y-dY(p.x,p.z))+2+ +$d('dHoog').value)*2)/2))}}
+function dronePunt(e){if(droneNet)return;const l=droneLijnRaak(e);if(l){droneTussen(l.i,l.t);return}
+  const g=droneRaakt(e);if(!g)return;const s=FOTO.pxm;droneOnthoud();dronePts.push({px:+(g.x*s+FOTO.cx).toFixed(1),py:+(g.z*s+FOTO.cy).toFixed(1),h:g.h});droneKlaar();tip.style.display='none'}
+function zetDroneModus(on){const was=droneModus;droneModus=on;document.body.classList.toggle('punten',on);$d('dHint2').hidden=!on;if(on)lwUit();if(on&&plaatsModus)bMode.click();$d('dPunt').setAttribute('aria-pressed',on);$d('dPunt').textContent=on?'Klaar met punten':'Punten toevoegen';$d('dHint').style.display=on?'block':'none';renderer.domElement.style.cursor=on?'crosshair':'';
+  if(on){droneG.visible=true;tip.style.display='none';$d('dStopF').hidden=false;$d('dStopF').className='';$d('dStopF').textContent='✓ Klaar met punten';if(innerWidth<=900)zetPaneel(false)}else if(was){tip.style.display='none';if(!drone)$d('dStopF').hidden=true}}
 $d('dPunt').onclick=()=>zetDroneModus(!droneModus);
-$d('dUndo').onclick=()=>{dronePts.pop();droneBewaar();droneTeken()};
-$d('dWis').onclick=()=>{dronePts=[];droneBewaar();droneTeken()};
-$d('dVb').onclick=()=>{dronePts=[[2650,1750,25],[2350,1600,30],[2050,1350,45],[1700,1150,60],[1900,800,70],[2300,700,60],[2600,1000,45],[2480,1300,30]].map(([px,py,h])=>({px,py,h}));$d('dLus').checked=true;$d('dKijk').value='vooruit';droneBewaar();droneTeken()};
-$d('dH').oninput=e=>$d('dHv').textContent=e.target.value+' m';
-$d('dV').oninput=e=>{$d('dVv').textContent=e.target.value+' km/u';droneTeken()};
-$d('dLus').onchange=droneTeken;
-function droneStop(){if(!drone)return;drone=null;document.body.classList.remove('vliegt');$d('dStopF').hidden=true;if(drone===null&&window._pnl)zetPaneel(true);controls.enabled=true;droneG.visible=true;$d('dPlay').textContent='▶ Afspelen';$d('dRec').textContent='● Opnemen als video';if(rec&&rec.state!=='inactive')rec.stop()}
+$d('dUndo').onclick=()=>{if(!droneOud.length)return;dronePts=JSON.parse(droneOud.pop());droneKlaar()};
+$d('dWis').onclick=()=>{if(!dronePts.length)return;droneOnthoud();dronePts=[];droneKlaar()};
+$d('dVb').onclick=()=>{droneOnthoud();dronePts=[[2650,1750,25],[2350,1600,30],[2050,1350,45],[1700,1150,60],[1900,800,70],[2300,700,60],[2600,1000,45],[2480,1300,30]].map(([px,py,h])=>({px,py,h}));$d('dLus').checked=true;$d('dKijk').value='vooruit';droneInst();vlKies(null);droneKlaar()};
+$d('dHoog').oninput=e=>$d('dHv').textContent=(+e.target.value?'+':'')+e.target.value+' m';
+$d('dV').oninput=e=>{$d('dVv').textContent=e.target.value+' km/u';droneInst();droneTeken()};$d('dKijk').onchange=()=>{droneInst();vlStat()};
+$d('dLus').onchange=()=>{droneInst();droneTeken()};
+function droneStop(){if(!drone)return;drone=null;document.body.classList.remove('vliegt');$d('dStopF').hidden=true;if(drone===null&&window._pnl)zetPaneel(true);controls.enabled=true;droneG.visible=true;$d('dPlay').textContent='▶ Afspelen';$d('dRec').textContent='● Opnemen als video';if(rec&&rec.state!=='inactive')rec.stop();if(opn)opnStop()}
 function droneStart(opnemen){const c=droneCurve();if(!c){$d('dInfo').textContent='Wijs eerst minstens twee punten aan.';return}
   lwUit();tkZet(false);zetDroneModus(false);volgTrekker=false;fly=null;controls.enabled=false;document.body.classList.add('vliegt');droneG.visible=false;window._pnl=!paneel.classList.contains('dicht');zetPaneel(false);$d('dStopF').hidden=false;$d('dStopF').className=opnemen?'rec':'';$d('dStopF').textContent=opnemen?'Opname stoppen':'■ Vlucht stoppen';
   const pts=c.getSpacedPoints(60),mid=pts.reduce((a,p)=>a.add(p),new THREE.Vector3()).divideScalar(pts.length);mid.y=dY(mid.x,mid.z);
   drone={c,len:c.getLength(),u:0,t0:performance.now(),mid,doel:null};$d('dPlay').textContent='■ Stoppen';
-  if(opnemen){const st=renderer.domElement.captureStream(30),types=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'],mt=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
-    if(!mt){$d('dInfo').textContent='Deze browser kan het beeld niet opnemen; de vlucht wordt alleen afgespeeld.'}else{const stukken=[];rec=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:8e6});
-      rec.ondataavailable=e=>e.data.size&&stukken.push(e.data);rec.onstop=()=>{droneVideo={blob:new Blob(stukken,{type:mt}),naam:'droneopname-oale-esch.'+(mt.includes('mp4')?'mp4':'webm')};$d('dDlP').hidden=false;$d('dInfo').textContent='Opname klaar ('+(droneVideo.blob.size/1e6).toFixed(1)+' MB). Klik op Video bewaren.'};
+  if(opnemen){if(opn){opn.loopt=true;$d('dRec').textContent='■ Opname stoppen';return}
+    const wil=$d('dFmt').value,A=['video/mp4;codecs=avc1.640028','video/mp4'],B=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'],mt=(wil==='mp4'?A.concat(B):B.concat(A)).find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+    if(!mt){$d('dInfo').textContent='Deze browser kan het beeld niet opnemen; de vlucht wordt alleen afgespeeld.'}else{const st=renderer.domElement.captureStream(30),stukken=[];rec=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:12e6});
+      rec.ondataavailable=e=>e.data.size&&stukken.push(e.data);rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());videoKlaar(new Blob(stukken,{type:mt.split(';')[0]}),mt.includes('mp4')?'mp4':'webm',wil)};
       rec.start(500);$d('dRec').textContent='■ Opname stoppen'}}}
-$d('dStopF').onclick=droneStop;
+/* mp4: elk beeldje van de vlucht als H.264 in een gewoon mp4-bestand, zodat het ook in QuickTime, PowerPoint en op telefoons speelt */
+let opn=null,mp4L=null,opnBezig=false;
+const mp4Lib=()=>window.Mp4Muxer?Promise.resolve():mp4L||(mp4L=new Promise((ok,nee)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js';s.onload=ok;s.onerror=()=>{mp4L=null;s.remove();nee(new Error('mp4-muxer'))};document.head.append(s)}));
+async function mp4Maak(){if(!window.VideoEncoder||!window.VideoFrame)return null;const R=renderer.domElement,s=Math.min(1,1920/Math.max(R.width,R.height)),w=Math.max(2,Math.round(R.width*s/2)*2),h=Math.max(2,Math.round(R.height*s/2)*2),lv=Math.ceil(w/16)*Math.ceil(h/16)<=8192?'28':'33';let cfg=null;
+  for(const p of ['6400','4d00','42e0']){const c={codec:'avc1.'+p+lv,width:w,height:h,bitrate:Math.round(Math.min(12e6,Math.max(3e6,w*h*6))),framerate:30,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(c)).supported){cfg=c;break}}catch(e){}}
+  if(!cfg)return null;await mp4Lib();const target=new Mp4Muxer.ArrayBufferTarget(),mux=new Mp4Muxer.Muxer({target,video:{codec:'avc',width:w,height:h},fastStart:'in-memory',firstTimestampBehavior:'offset'}),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const o={mux,target,cv,x:cv.getContext('2d',{alpha:false}),w,h,t:0,vol:-1,n:0,k:-9,nu:0,loopt:false,fout:null};o.enc=new VideoEncoder({output:(c,m)=>{try{mux.addVideoChunk(c,m)}catch(e){o.fout=e}},error:e=>{o.fout=e}});o.enc.configure(cfg);return o}
+function opnBeeld(){if(!opn||!opn.loopt||!drone)return;const o=opn,nu=performance.now();if(o.nu)o.t+=Math.min(.1,(nu-o.nu)/1000);o.nu=nu;if(o.fout){droneStop();return}if(o.vol>=0&&o.t-o.vol<1/30-.004||o.enc.encodeQueueSize>10)return;o.vol=o.t;
+  const R=renderer.domElement,s=Math.min(o.w/R.width,o.h/R.height),b=R.width*s,g=R.height*s;if(b<o.w-2||g<o.h-2){o.x.fillStyle='#000';o.x.fillRect(0,0,o.w,o.h)}o.x.drawImage(R,(o.w-b)/2,(o.h-g)/2,b,g);
+  const f=new VideoFrame(o.cv,{timestamp:Math.round(o.t*1e6),duration:33333}),sl=o.t-o.k>=2;if(sl)o.k=o.t;try{o.enc.encode(f,{keyFrame:sl});o.n++}catch(e){o.fout=e}f.close()}
+async function opnStop(){const o=opn;opn=null;if(!o)return;opnBezig=true;$d('dRec').disabled=true;$d('dInfo').textContent='Mp4 wordt afgemaakt…';
+  try{if(o.fout)throw o.fout;await o.enc.flush();if(o.fout)throw o.fout;if(!o.n)throw new Error('leeg');o.mux.finalize();videoKlaar(new Blob([o.target.buffer],{type:'video/mp4'}),'mp4','mp4')}
+  catch(e){console.error(e);$d('dInfo').textContent='Het maken van de mp4 lukte niet. Probeer het nog eens, of kies WebM.'}
+  finally{try{o.enc.close()}catch(e){}opnBezig=false;$d('dRec').disabled=false}}
+function videoKlaar(blob,ext,wil){droneVideo={blob,naam:'droneopname-oale-esch.'+ext};$d('dDlP').hidden=false;$d('dDl').textContent='⬇ '+(ext==='mp4'?'MP4':'WebM')+' bewaren';$d('dInfo').textContent=(wil==='mp4'&&ext!=='mp4'?'Deze browser kan geen mp4 maken; het is een webm geworden. ':'')+'Opname klaar ('+fmt(blob.size/1e6,1)+' MB). Klik op '+(ext==='mp4'?'MP4':'WebM')+' bewaren.'}
+async function droneOpname(){if(opnBezig)return;if(!droneCurve()){$d('dInfo').textContent='Wijs eerst minstens twee punten aan.';return}
+  if($d('dFmt').value==='mp4'){opnBezig=true;$d('dRec').disabled=true;$d('dInfo').textContent='Opname voorbereiden…';try{opn=await mp4Maak()}catch(e){console.warn(e);opn=null}opnBezig=false;$d('dRec').disabled=false;if(drone){if(opn){try{opn.enc.close()}catch(e){}opn=null}return}}
+  droneStart(true)}
+$d('dStopF').onclick=()=>{if(drone){droneStop();return}zetDroneModus(false);if(innerWidth<=900)zetPaneel(true)};
 let droneVideo=null;
 $d('dDl').onclick=async()=>{if(!droneVideo)return;const info=$d('dInfo');
   if(window.claude&&claude.use){const dl=await claude.use('downloads');
@@ -2266,15 +2351,42 @@ $d('dDl').onclick=async()=>{if(!droneVideo)return;const info=$d('dInfo');
     catch(e){info.textContent=e&&e.code==='declined'?'Niet bewaard.':e&&e.code==='rate_limited'?'Even wachten en opnieuw proberen.':'Opslaan lukte niet ('+(e&&e.code||'fout')+').'}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(droneVideo.blob);a.download=droneVideo.naam;document.body.appendChild(a);a.click();a.remove()}};
 $d('dPlay').onclick=()=>drone?droneStop():droneStart(false);
-$d('dRec').onclick=()=>drone?droneStop():droneStart(true);
+$d('dRec').onclick=()=>drone?droneStop():droneOpname();
 function droneStap(){if(!drone)return;const now=performance.now(),dt=Math.min(.1,(now-drone.t0)/1000);drone.t0=now;
   drone.u+=dt*(+$d('dV').value/3.6)/drone.len;if(drone.u>=1){droneStop();return}
-  const c=drone.c,p=c.getPointAt(drone.u),t=c.getTangentAt(drone.u),m=$d('dKijk').value,hgt=Math.max(4,p.y-dY(p.x,p.z));let d;
+  const c=drone.c,p=c.getPointAt(drone.u),t=c.getTangentAt(drone.u),_l=p.y=Math.max(p.y,dY(p.x,p.z)+1.5),m=$d('dKijk').value,hgt=Math.max(4,p.y-dY(p.x,p.z));let d;
   if(m==='midden')d=drone.mid.clone();
   else if(m==='omlaag')d=new THREE.Vector3(p.x+t.x*.5,p.y-50,p.z+t.z*.5);
   else if(m==='opzij'){const zx=t.z,zz=-t.x;d=new THREE.Vector3(p.x+zx*hgt*1.4,dY(p.x,p.z),p.z+zz*hgt*1.4)}
   else d=new THREE.Vector3(p.x+t.x*hgt*1.6,p.y-hgt*.9,p.z+t.z*hgt*1.6);
   drone.doel=drone.doel?drone.doel.lerp(d,Math.min(1,dt*3)):d;camera.position.copy(p);controls.target.copy(drone.doel);camera.lookAt(drone.doel)}
+/* bewaarde vluchten: de punten en instellingen onder een naam; in de database van de pagina, met een kopie op dit apparaat */
+var VL=[],vlNu=null,vlDb=null;const vlRij={};let vlMeld='';
+try{VL=(JSON.parse(localStorage.getItem('oe-vluchten')||'[]')||[]).filter(f=>f&&f.id&&Array.isArray(f.pts));vlNu=localStorage.getItem('oe-vlucht-nu')||null}catch(e){}
+const vlLok=()=>{try{localStorage.setItem('oe-vluchten',JSON.stringify(VL))}catch(e){}};
+const vlVind=n=>VL.find(f=>f.naam.toLowerCase()===n.trim().toLowerCase());
+const vlInh=f=>JSON.stringify([f.pts.map(p=>[p.px,p.py,p.h]),!!f.lus,f.kijk,+f.v]),vlHier=()=>({pts:dronePts.map(p=>({px:p.px,py:p.py,h:p.h})),lus:$d('dLus').checked,kijk:$d('dKijk').value,v:+$d('dV').value});
+function vlKies(id){vlNu=id;try{id?localStorage.setItem('oe-vlucht-nu',id):localStorage.removeItem('oe-vlucht-nu')}catch(e){}const f=VL.find(q=>q.id===id);$d('vNaam').value=f?f.naam:'';vlLijst()}
+function vlStat(){const nu=VL.find(f=>f.id===vlNu),n=$d('vNaam').value.trim(),z=n?vlVind(n):null,anders=nu&&vlInh(nu)!==vlInh(vlHier());
+  $d('vBew').textContent=z?(z===nu?'Wijzigingen bewaren':'Vervangen'):'Bewaren';$d('vStat').textContent=z&&z!==nu?'Er is al een vlucht "'+z.naam+'". Vervangen zet deze route ervoor in de plaats.':vlMeld?vlMeld:nu?(anders?'"'+nu.naam+'" is gewijzigd en nog niet bewaard.':'"'+nu.naam+'" staat klaar.'):dronePts.length>1?'Deze route is nog niet onder een naam bewaard.':VL.length?'Klik op een vlucht om hem te openen.':'Nog geen vluchten bewaard.'}
+function vlSchrijf(f){f.ok=false;vlLok();if(!vlDb)return;vlRij[f.id]=(vlRij[f.id]||Promise.resolve()).then(async()=>{const v=VL.find(q=>q.id===f.id);if(!v||v.ok)return;const was=v.naam+vlInh(v);
+    await vlDb.doc('vluchten/'+v.id).set({naam:v.naam,punten:v.pts.flatMap(p=>[p.px,p.py,p.h]),rondvlucht:!!v.lus,camera:v.kijk,snelheid:v.v,gemaakt:v.t});const nu=VL.find(q=>q.id===f.id);if(nu&&nu.naam+vlInh(nu)===was){nu.ok=true;vlLok()}}).catch(e=>{console.warn('vlucht opslaan',e)})}
+function vlOpen(f){if(drone)droneStop();if(dronePts.length&&JSON.stringify(dronePts)!==JSON.stringify(f.pts))droneOnthoud();dronePts=f.pts.map(p=>({...p}));droneZet(f);vlMeld='';vlKies(f.id);droneKlaar()}
+function vlBewaar(){if(dronePts.length<2){vlMeld='Zet eerst minstens twee punten.';vlStat();return}let n=$d('vNaam').value.trim();if(!n){let k=VL.length+1;while(vlVind('Vlucht '+k))k++;n='Vlucht '+k}
+  let f=vlVind(n);if(f)Object.assign(f,vlHier());else{f={id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),naam:n,t:new Date().toISOString(),...vlHier()};VL.push(f)}
+  vlSchrijf(f);vlKies(f.id);vlMeld='"'+f.naam+'" is bewaard'+(vlDb?'.':' op dit apparaat.');vlStat();setTimeout(()=>{vlMeld='';vlStat()},4000)}
+function vlWeg(f){VL=VL.filter(q=>q.id!==f.id);vlLok();if(vlDb)vlRij[f.id]=(vlRij[f.id]||Promise.resolve()).then(()=>vlDb.doc('vluchten/'+f.id).delete()).catch(e=>console.warn(e));if(vlNu===f.id)vlKies(null);else vlLijst()}
+function vlLijst(){const L=$d('vLijst');if(L.querySelector('input')){vlStat();return}L.textContent='';VL.slice().sort((a,b)=>a.naam.localeCompare(b.naam,'nl',{numeric:true})).forEach(f=>{const li=document.createElement('li'),k=(c,t,l)=>{const b=document.createElement('button');b.className=c;b.textContent=t;if(l){b.title=l;b.setAttribute('aria-label',l)}return b},nu=()=>VL.find(q=>q.id===f.id);
+    const nm=k('nm',f.naam),sm=document.createElement('small'),sp=k('kn','▶',f.naam+' openen en afspelen'),na=k('kn','✎',f.naam+' een andere naam geven'),x=k('kn','×',f.naam+' verwijderen');if(f.id===vlNu){li.className='nu';nm.setAttribute('aria-current','true')}
+    sm.textContent=f.pts.length+' punten · '+f.v+' km/u'+(f.lus?' · rondvlucht':'');nm.append(sm);nm.onclick=()=>{const v=nu();if(v)vlOpen(v)};sp.onclick=()=>{const v=nu();if(v){vlOpen(v);droneStart(false)}};
+    na.onclick=()=>{const i=document.createElement('input');i.value=f.naam;i.maxLength=60;i.setAttribute('aria-label','Nieuwe naam voor '+f.naam);let af=false;const klaar=ok=>{if(af)return;af=true;const v=nu(),n=i.value.trim(),z=n&&vlVind(n);i.remove();if(ok&&v&&n&&n!==v.naam){if(z&&z!==v){vlMeld='De naam "'+n+'" is al in gebruik.';setTimeout(()=>{vlMeld='';vlStat()},4000)}else{v.naam=n;vlSchrijf(v);if(vlNu===v.id)$d('vNaam').value=n}}vlLijst()};
+      i.onkeydown=e=>{if(e.key==='Enter')klaar(true);if(e.key==='Escape'){e.stopPropagation();klaar(false)}};i.onblur=()=>klaar(true);nm.replaceWith(i);i.focus();i.select()};
+    x.onclick=()=>{if(x.classList.contains('zeker')){const v=nu();if(v)vlWeg(v);return}x.classList.add('zeker');x.textContent='Weg?';setTimeout(()=>{x.classList.remove('zeker');x.textContent='×'},3500)};li.append(nm,sp,na,x);L.append(li)});vlStat()}
+$d('vBew').onclick=vlBewaar;$d('vNaam').oninput=()=>{vlMeld='';vlStat()};$d('vNaam').onkeydown=e=>{if(e.key==='Enter')vlBewaar()};
+{const f=VL.find(q=>q.id===vlNu);if(f)$d('vNaam').value=f.naam;else vlNu=null}vlLijst();
+if(window.claude&&claude.use)claude.use('db').then(db=>{if(!db)return;let eerste=true;db.collection('vluchten').onSnapshot(q=>{if(q.metadata.fromCache)return;vlDb=db;const srv={};
+    q.docs.forEach(d=>{const v=d.data(),pts=[],P=Array.isArray(v.punten)?v.punten:[];for(let i=0;i+2<P.length;i+=3)pts.push({px:+P[i],py:+P[i+1],h:+P[i+2]});if(pts.length)srv[d.id]={id:d.id,naam:String(v.naam||'Vlucht').slice(0,60),pts,lus:!!v.rondvlucht,kijk:String(v.camera||'vooruit'),v:+v.snelheid||30,t:v.gemaakt,ok:true}});
+    const uit=VL.filter(f=>!(f.ok&&!srv[f.id])).map(f=>f.ok?srv[f.id]:f);Object.values(srv).forEach(f=>{if(!uit.some(o=>o.id===f.id)&&(eerste||!vlRij[f.id]))uit.push(f)});VL=uit;vlLok();if(eerste){eerste=false;VL.filter(f=>!f.ok).forEach(vlSchrijf);const f=VL.find(o=>o.id===vlNu);if(f&&!$d('vNaam').value)$d('vNaam').value=f.naam}vlLijst()},()=>{vlDb=null})}).catch(()=>{});
 droneTeken();
 
 /* ---------- tekenen op de plattegrond: vormen in plan-px, opgeslagen in de database van de pagina (reserve: dit apparaat) ---------- */
@@ -2502,7 +2614,7 @@ const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 function loop(){requestAnimationFrame(loop);
   if(fly){fly.k=reduce?1:Math.min(1,fly.k+.035);const e=fly.k<.5?2*fly.k*fly.k:1-Math.pow(-2*fly.k+2,2)/2;
     camera.position.lerpVectors(fly.p0,fly.p,e);controls.target.lerpVectors(fly.t0,fly.t,e);if(fly.k>=1)fly=null}
-  huisVlak();if(!tkAan)trekkerStap();droneStap();ventStap();telerStap();weerStap();lwStap();binnenLicht();if(!drone&&!lw)controls.update();renderer.render(scene,camera);placeLabels();zetKompas();tkTeken()}
+  huisVlak();if(!tkAan)trekkerStap();droneStap();ventStap();telerStap();weerStap();lwStap();binnenLicht();if(!drone&&!lw)controls.update();renderer.render(scene,camera);opnBeeld();placeLabels();zetKompas();tkTeken()}
 build();tekenExtra();placeAgro();placeErf();try{placePrieel()}catch(e){console.error(e)}try{placeHeftruck()}catch(e){console.error(e)}try{placeAutos()}catch(e){console.error(e)}try{placeWeer()}catch(e){console.error(e)}try{placeWadi();gebLabels.push([new THREE.Vector3(wadiPt.m.x,2.2,wadiPt.m.z),'Wadi'])}catch(e){console.error(e)}try{placeTrekker();if(reduce)document.getElementById("tTrek").checked=false}catch(e){console.error(e)}renderGebLabels();zetSeizoen(+zDag.value);setInterval(voegTakken,800);{const w=location.hash==='#weer',[p,t]=(w?VIEWS.weer:VIEWS.erf)();camera.position.copy(p);controls.target.copy(t);if(w)wrOpen()}loop();
 }
 </script>
